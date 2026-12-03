@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: hueclub
+    runtime: static
+    buildCommand: node --test hueclub/ops/colors.test.cjs && python3 build.py
+    staticPublishPath: ./public
+    autoDeployTrigger: commit
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: X-Frame-Options
+        value: DENY

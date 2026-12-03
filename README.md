@@ -1,5 +1,3 @@
-# HueClub
+# HueClub public preview
 
-Public-facing alcohol-marker coloring companion. Private owner dashboards, financial data, credentials and paid product files are intentionally excluded.
-
-Deployment: Render static site, branch `main`. Development and operational coordination: ChatGPT, Dot and GitHub.
+Public-facing alcohol-marker coloring companion. Deploy on Render static hosting, main branch, build `node --test hueclub/ops/colors.test.cjs && python3 build.py`, publish `public`. Build generates sitemap and canonical URLs from the actual Render URL. Run `python3 build.py --check` locally. This is a public-only adaptation of v0.4, with the original color engine and tools, streamlined guide templates and minor responsive fixes. No customer accounts, paid checkout or integrated analytics yet. Never commit private owner data, dashboard snapshots, credentials or paid downloads. Keep operational records in a private workspace. See CONTRIBUTING.md for coordination.
