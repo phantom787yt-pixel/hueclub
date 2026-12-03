@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'hueclub'/'site'
 PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html')
-ASSETS=('app.js','colors.js')
+ASSETS=('app.js','colors.js','studio.css')
 class Page(HTMLParser):
     def __init__(self): super().__init__(); self.h1=0;self.title=0;self.desc=0;self.links=[]
     def handle_starttag(self,tag,attrs):
@@ -78,5 +78,5 @@ def main():
         target=ROOT/'public'
         if target.exists():shutil.rmtree(target)
         shutil.move(str(out),str(target))
-    print(f'Built {len(PAGES)} pages, 2 scripts, sitemap and robots.txt. Public files only.')
+    print(f'Built {len(PAGES)} pages, 2 scripts, 1 stylesheet, sitemap and robots.txt. Public files only.')
 if __name__=='__main__':main()
