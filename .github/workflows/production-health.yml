@@ -1,0 +1,57 @@
+name: HueClub production health
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/production-health.yml'
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hueclub-production-health
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check HTTPS, public pages and search discovery
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, xml.etree.ElementTree as ET
+          from html.parser import HTMLParser
+          base = 'https://hueclub.onrender.com'
+          paths = ['/', '/guides.html', '/alcohol-marker-color-matching.html', '/alcohol-marker-color-palettes.html', '/printable-alcohol-marker-swatch-chart.html', '/swatch.html', '/privacy.html']
+          def fetch(path):
+              req = urllib.request.Request(base + path, headers={'User-Agent':'HueClubHealthCheck/1.0'})
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  assert r.status == 200 and r.geturl().startswith(base + '/'), path
+                  return r.read(2_000_000).decode('utf-8')
+          class Canonical(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.urls=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='link' and a.get('rel')=='canonical': self.urls.append(a.get('href'))
+          for path in paths:
+              html=fetch(path); p=Canonical(); p.feed(html)
+              assert p.urls == [base+path], (path,p.urls)
+              assert '<title>' in html.lower(), path
+              print('OK',path)
+          for path in ['/app.js','/colors.js']:
+              assert len(fetch(path)) > 100, path
+              print('OK',path)
+          robots=fetch('/robots.txt')
+          assert 'Sitemap: '+base+'/sitemap.xml' in robots, 'robots sitemap mismatch'
+          root=ET.fromstring(fetch('/sitemap.xml'))
+          urls={e.text for e in root.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+          assert urls=={base+p for p in paths}, urls
+          for path in ['/dashboard.html','/snapshot.json']:
+              try: fetch(path)
+              except urllib.error.HTTPError as e:
+                  assert e.code in (403,404,410), (path,e.code)
+              else: raise AssertionError('Unexpected publicly available private path: '+path)
+          print('PASS: seven canonical pages, two scripts, robots, sitemap and two private-path checks')
+          PY
