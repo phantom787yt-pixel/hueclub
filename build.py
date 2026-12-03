@@ -25,6 +25,33 @@ def validate(folder):
             if u.scheme or u.netloc or not u.path:continue
             path=(folder/unquote(u.path.lstrip('/'))).resolve()
             if not path.is_relative_to(folder.resolve()) or not path.is_file():raise ValueError(f'{name}: broken/unsafe link {link}')
+
+def configure_homepage(page, env):
+    """Public verification tokens and explicitly enabled product URLs only."""
+    from html import escape
+    for env_key, tag_name in (('GOOGLE_SITE_VERIFICATION','google-site-verification'), ('BING_SITE_VERIFICATION','msvalidate.01')):
+        token=env.get(env_key,'').strip()
+        if token:
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,256}',token):
+                raise ValueError(f'Invalid public verification token: {env_key}')
+            page=page.replace('</head>',f'<meta name="{tag_name}" content="{escape(token,quote=True)}"></head>',1)
+    for sku in ('SWATCH','PALETTE','BUNDLE'):
+        url=env.get('HUECLUB_BUY_'+sku,'').strip()
+        marker='<!-- HUECLUB_BUY_'+sku+' -->'
+        if marker not in page: raise ValueError('Missing shop slot: '+sku)
+        if not url:
+            button='<p class="muted">In development · Not yet for sale</p>'
+        else:
+            u=urlsplit(url)
+            # Product-specific destinations only; no arbitrary redirects, credentials or query parameters.
+            payhip=u.hostname=='payhip.com' and re.fullmatch(r'/b/[A-Za-z0-9_-]+/?',u.path)
+            etsy=u.hostname in ('www.etsy.com','etsy.com') and re.fullmatch(r'/listing/[0-9]+(?:/[A-Za-z0-9_-]+)?/?',u.path)
+            if u.scheme!='https' or u.username or u.password or u.port is not None or u.query or u.fragment or not (payhip or etsy):
+                raise ValueError('Invalid approved checkout destination for '+sku)
+            button='<a class="button" href="'+escape(url,quote=True)+'" rel="noopener">View product at '+('Payhip' if payhip else 'Etsy')+'</a>'
+        page=page.replace(marker,button,1)
+    return page
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--origin',default=os.getenv('SITE_ORIGIN') or os.getenv('RENDER_EXTERNAL_URL'));ap.add_argument('--check',action='store_true');a=ap.parse_args()
     validate(SRC)
@@ -40,7 +67,9 @@ def main():
         for name in PAGES:
             f=out/name;page=f.read_text();canonical=base+'/'+('' if name=='index.html' else name)
             page=re.sub(r'<link rel="canonical"[^>]*>','',page);tag=f'<link rel="canonical" href="{canonical}">'
-            page=page.replace('</head>',tag+'</head>',1) if '</head>' in page else page.replace('<title>',tag+'<title>',1);f.write_text(page)
+            page=page.replace('</head>',tag+'</head>',1) if '</head>' in page else page.replace('<title>',tag+'<title>',1)
+            if name=='index.html': page=configure_homepage(page,os.environ)
+            f.write_text(page)
             ET.SubElement(ET.SubElement(xml,'{'+ns+'}url'),'{'+ns+'}loc').text=canonical
         ET.ElementTree(xml).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
         (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
