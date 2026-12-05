@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const pages = ['/', '/guides.html', '/swatch.html', '/privacy.html', '/alcohol-marker-color-palettes.html', '/alcohol-marker-color-matching.html', '/printable-alcohol-marker-swatch-chart.html'];
+const pages = ['/', '/guides.html', '/swatch.html', '/privacy.html', '/alcohol-marker-color-palettes.html', '/alcohol-marker-color-matching.html', '/printable-alcohol-marker-swatch-chart.html','/coloring-project-journal.html','/free-alcohol-marker-starter-kit.html'];
 const pngData = async page => Buffer.from(
   (await page.evaluate(() => {
     const canvas = document.createElement('canvas');
@@ -34,7 +34,7 @@ const pngData = async page => Buffer.from(
     page.on('pageerror', err=>errors.push(err.message));
     page.on('request', req=>{if (/^https?:/.test(req.url()) && !req.url().startsWith(base+'/')) external.push(req.url());});
     assert.equal((await page.goto(base)).status(),200);
-    assert.equal(await page.locator('h1').textContent(), 'Find your next coloring palette.');
+    assert.equal(await page.locator('h1').textContent(), 'Make every coloring page your favorite.');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),320, JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().left,e.getBoundingClientRect().right]).filter(x=>x[4]>320.5).slice(0,12))));
     const colors = ()=>page.locator('.hex-button').allTextContents();
     await page.getByRole('button',{name:'Secret garden'}).click();
@@ -97,6 +97,6 @@ const pngData = async page => Buffer.from(
       await page.goto(base);
       await page.screenshot({path:path.join(process.env.STUDIO_SCREENSHOT_DIR,'hueclub-mobile.png'),fullPage:true});
     }
-    console.log('HueClub Chromium smoke passed: 320px layout, presets, locks, reroll, scene painting, clipboard, save/reload, CSV, exact marker match, local photo, 7 routes/canonicals, 48 swatches, owner paths denied and no external requests.');
+    console.log('HueClub Chromium smoke passed: 320px layout, presets, locks, reroll, scene painting, clipboard, save/reload, CSV, exact marker match, local photo, public routes/canonicals, 48 swatches, owner paths denied and no external requests.');
   } finally { if(browser) await browser.close(); server.kill(); }
 })().catch(err=>{console.error(err);process.exitCode=1});

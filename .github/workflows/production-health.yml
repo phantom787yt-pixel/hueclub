@@ -20,7 +20,7 @@ jobs:
         shell: bash
         run: |
           python3 - <<'PY'
-          import urllib.request, urllib.error, xml.etree.ElementTree as ET
+          import os, urllib.request, urllib.error, xml.etree.ElementTree as ET
           from html.parser import HTMLParser
           base = 'https://hueclub.onrender.com'
           paths = ['/', '/guides.html', '/alcohol-marker-color-matching.html', '/alcohol-marker-color-palettes.html', '/printable-alcohol-marker-swatch-chart.html', '/swatch.html', '/privacy.html', '/coloring-project-journal.html']
@@ -35,6 +35,12 @@ jobs:
               def handle_starttag(self, tag, attrs):
                   a=dict(attrs)
                   if tag=='link' and a.get('rel')=='canonical': self.urls.append(a.get('href'))
+          # The PR may run before its new route is deployed; scheduled checks require it.
+          new_path = '/free-alcohol-marker-starter-kit.html'
+          discovered = ET.fromstring(fetch('/sitemap.xml'))
+          live_urls = {e.text for e in discovered.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
+          if os.environ.get('GITHUB_EVENT_NAME') != 'pull_request' or base+new_path in live_urls:
+              paths.append(new_path)
           for path in paths:
               html=fetch(path); p=Canonical(); p.feed(html)
               assert p.urls == [base+path], (path,p.urls)
@@ -53,5 +59,5 @@ jobs:
               except urllib.error.HTTPError as e:
                   assert e.code in (403,404,410), (path,e.code)
               else: raise AssertionError('Unexpected publicly available private path: '+path)
-          print('PASS: eight canonical pages, three assets, robots, sitemap and two private-path checks')
+          print('PASS: canonical pages, three assets, robots, sitemap and two private-path checks')
           PY

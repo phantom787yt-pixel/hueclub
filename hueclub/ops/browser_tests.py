@@ -78,7 +78,7 @@ class StudioTests(unittest.TestCase):
         p=self.page
         for width in (320, 375, 768, 1440):
             p.set_viewport_size({'width':width,'height':812})
-            for path in ('/','/guides.html','/swatch.html','/privacy.html','/alcohol-marker-color-matching.html','/alcohol-marker-color-palettes.html','/printable-alcohol-marker-swatch-chart.html','/coloring-project-journal.html'):
+            for path in ('/','/guides.html','/swatch.html','/privacy.html','/alcohol-marker-color-matching.html','/alcohol-marker-color-palettes.html','/printable-alcohol-marker-swatch-chart.html','/coloring-project-journal.html','/free-alcohol-marker-starter-kit.html'):
                 response=p.goto(BASE+path,wait_until='domcontentloaded')
                 self.assertEqual(response.status,200,path)
                 self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),(width,path))
@@ -139,11 +139,33 @@ class StudioTests(unittest.TestCase):
         p.locator('#backupFile').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':backup})
         expect(p.locator('#libraryStatus')).to_contain_text('0 projects imported')
         expect(p.locator('#count')).to_contain_text('1 projects')
+    def test_free_starter_kit_and_bundle_path(self):
+        p=self.page
+        p.get_by_role('link',name='Get the free starter kit').click()
+        expect(p.locator('h1')).to_contain_text('free alcohol marker starter kit')
+        expect(p.locator('.sheet')).to_have_count(3)
+        expect(p.locator('#recipe .sample')).to_have_count(6)
+        expect(p.locator('#challenge svg')).to_be_visible()
+        p.evaluate("window.print=()=>{window.printCalled=true}")
+        p.emulate_media(media='print')
+        expect(p.locator('.sheet:visible')).to_have_count(3)
+        p.emulate_media(media='screen')
+        p.locator('[data-sheet=blend]').click()
+        self.assertTrue(p.evaluate('window.printCalled'))
+        p.emulate_media(media='print')
+        expect(p.locator('.sheet:visible')).to_have_count(1)
+        expect(p.locator('#blend')).to_be_visible()
+        p.evaluate("window.dispatchEvent(new Event('afterprint'))")
+        expect(p.locator('.sheet:visible')).to_have_count(3)
+        p.emulate_media(media='screen')
+        p.get_by_role('link',name='Explore the Studio Bundle').click()
+        expect(p.locator('#bundle')).to_be_visible()
+        expect(p.locator('#bundle h3')).to_contain_text('Complete Marker Studio Bundle')
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
             if href.startswith('https://'):
                 self.assertRegex(href,r'^https://(?:payhip\.com/b/[A-Za-z0-9_-]+/?|(?:www\.)?etsy\.com/listing/[0-9]+(?:/[A-Za-z0-9_-]+)?/?)$')
             else:
-                self.assertEqual(href,'swatch.html')
+                self.assertIn(href,('swatch.html','free-alcohol-marker-starter-kit.html'))
 if __name__=='__main__': unittest.main(verbosity=2)
