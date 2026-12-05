@@ -1,0 +1,51 @@
+name: HueClub browser regression
+on:
+  pull_request:
+    paths:
+      - 'hueclub/**'
+      - 'build.py'
+      - '.github/workflows/browser-regression.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'hueclub/**'
+      - 'build.py'
+      - '.github/workflows/browser-regression.yml'
+  schedule:
+    - cron: '41 10 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: browser-regression-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test browser
+        run: |
+          python -m pip install playwright==1.56.0
+          python -m playwright install --with-deps chromium
+      - name: Test local production build
+        if: github.event_name != 'schedule'
+        run: |
+          python build.py --origin https://ci.hueclub.invalid
+          python -m http.server 8080 --bind 127.0.0.1 --directory public &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python hueclub/ops/browser_tests.py
+      - name: Test live site
+        if: github.event_name == 'schedule'
+        env:
+          HUECLUB_TEST_ORIGIN: https://hueclub.onrender.com
+        run: python hueclub/ops/browser_tests.py
