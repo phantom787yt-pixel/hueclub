@@ -1,5 +1,5 @@
 """Browser regression tests against either the CI build or the production website."""
-import os, struct, zlib, unittest
+import os, re, struct, zlib, unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -31,23 +31,22 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(self.errors,[])
     def test_palette_save_reload_restore_and_csv(self):
         p=self.page
-        p.locator('#theme').select_option('winter')
-        p.locator('#generate').click()
-        original=p.locator('#palette small').all_text_contents()
+        p.locator('[data-theme="winter"]').click()
+        original=p.locator('#palette .hex-button').all_text_contents()
         self.assertEqual(len(original),6)
         p.locator('#save').click()
-        expect(p.locator('#saved').get_by_role('button',name='Use',exact=True)).to_have_count(1)
+        expect(p.locator('#saved').get_by_role('button',name=re.compile('^Use saved palette'))).to_have_count(1)
         p.reload()
-        p.locator('#saved').get_by_role('button',name='Use',exact=True).click()
-        self.assertEqual(p.locator('#palette small').all_text_contents(),original)
+        p.locator('#saved').get_by_role('button',name=re.compile('^Use saved palette')).click()
+        self.assertEqual(p.locator('#palette .hex-button').all_text_contents(),original)
         with p.expect_download() as download:
             p.locator('#export').click()
         file=download.value
         self.assertEqual(file.suggested_filename,'hueclub-palette.csv')
         self.assertEqual(Path(file.path()).read_text().splitlines(),['Color']+original)
-        p.locator('#saved').get_by_role('button',name='Delete',exact=True).click()
+        p.locator('#saved').get_by_role('button',name=re.compile('^Delete saved palette')).click()
         p.reload()
-        expect(p.locator('#saved')).to_contain_text('Your saved palettes will appear here.')
+        expect(p.locator('#saved')).to_contain_text('No saved palettes yet.')
     def test_markers_match_persist_update_remove(self):
         p=self.page
         def add(color):
@@ -62,26 +61,47 @@ class StudioTests(unittest.TestCase):
         p.reload()
         expect(p.locator('#markers')).to_contain_text('Test brand')
         p.locator('#match').click()
-        expect(p.locator('#matches .marker')).to_have_count(6)
+        expect(p.locator('#matches .comparison')).to_have_count(6)
         expect(p.locator('#matches')).to_contain_text('Test brand T01')
-        p.locator('#markers').get_by_role('button',name='Remove').click()
-        expect(p.locator('#matches .marker')).to_have_count(0)
+        p.locator('#markers').get_by_role('button',name=re.compile('^Remove')).click()
+        expect(p.locator('#matches .comparison')).to_have_count(0)
         p.reload()
         expect(p.locator('#markers')).to_contain_text('No markers yet')
     def test_local_photo_extraction(self):
         p=self.page
+        p.locator('details.photo summary').click()
         p.locator('#photo').set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':png_fixture()})
         expect(p.locator('#photoStatus')).to_contain_text('Extracted 2 colors')
         expect(p.locator('#photoPreview')).to_be_visible()
-        self.assertEqual(set(p.locator('#palette small').all_text_contents()),{'#FF0000','#0000FF'})
+        self.assertEqual(set(p.locator('#palette .hex-button').all_text_contents()),{'#FF0000','#0000FF'})
     def test_mobile_layout_and_printable(self):
         p=self.page
-        p.set_viewport_size({'width':375,'height':812})
-        for path in ('/','/guides.html','/swatch.html','/privacy.html'):
-            p.goto(BASE+path,wait_until='domcontentloaded')
-            self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),path)
+        for width in (320, 375, 768, 1440):
+            p.set_viewport_size({'width':width,'height':812})
+            for path in ('/','/guides.html','/swatch.html','/privacy.html','/alcohol-marker-color-matching.html','/alcohol-marker-color-palettes.html','/printable-alcohol-marker-swatch-chart.html'):
+                response=p.goto(BASE+path,wait_until='domcontentloaded')
+                self.assertEqual(response.status,200,path)
+                self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),(width,path))
+                expect(p.locator('link[rel=canonical]')).to_have_count(1)
         p.goto(BASE+'/swatch.html')
         expect(p.locator('#grid .cell')).to_have_count(48)
+    def test_locked_colors_and_scene(self):
+        p=self.page
+        p.locator('[data-theme="garden"]').click()
+        colors=p.locator('#palette .hex-button')
+        original=colors.all_text_contents()
+        p.get_by_role('button',name=re.compile('^Lock color 1,')).click()
+        p.locator('#generate').click()
+        changed=colors.all_text_contents()
+        self.assertEqual(changed[0],original[0])
+        self.assertTrue(all(a!=b for a,b in zip(original[1:],changed[1:])))
+        p.get_by_role('button',name=re.compile('^Select color 1,')).click()
+        p.get_by_role('button',name='Sky',exact=True).click()
+        actual=p.locator('[data-region="0"]').evaluate('(el)=>getComputedStyle(el).fill')
+        expected=p.evaluate("(hex)=>'rgb('+[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)).join(', ')+')'",changed[0])
+        self.assertEqual(actual,expected)
+        p.get_by_role('button',name='Reset scene colors').click()
+        self.assertNotEqual(p.locator('[data-region="0"]').evaluate('(el)=>getComputedStyle(el).fill'),expected)
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
