@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, unquote
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'hueclub'/'site'
-PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html')
+PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html')
 ASSETS=('app.js','colors.js','studio.css')
 class Page(HTMLParser):
     def __init__(self): super().__init__(); self.h1=0;self.title=0;self.desc=0;self.links=[]
