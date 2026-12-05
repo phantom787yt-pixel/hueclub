@@ -23,7 +23,7 @@ jobs:
           import urllib.request, urllib.error, xml.etree.ElementTree as ET
           from html.parser import HTMLParser
           base = 'https://hueclub.onrender.com'
-          paths = ['/', '/guides.html', '/alcohol-marker-color-matching.html', '/alcohol-marker-color-palettes.html', '/printable-alcohol-marker-swatch-chart.html', '/swatch.html', '/privacy.html']
+          paths = ['/', '/guides.html', '/alcohol-marker-color-matching.html', '/alcohol-marker-color-palettes.html', '/printable-alcohol-marker-swatch-chart.html', '/swatch.html', '/privacy.html', '/coloring-project-journal.html']
           def fetch(path):
               req = urllib.request.Request(base + path, headers={'User-Agent':'HueClubHealthCheck/1.0'})
               with urllib.request.urlopen(req, timeout=15) as r:
@@ -40,7 +40,7 @@ jobs:
               assert p.urls == [base+path], (path,p.urls)
               assert '<title>' in html.lower(), path
               print('OK',path)
-          for path in ['/app.js','/colors.js']:
+          for path in ['/app.js','/colors.js','/studio.css']:
               assert len(fetch(path)) > 100, path
               print('OK',path)
           robots=fetch('/robots.txt')
@@ -53,5 +53,5 @@ jobs:
               except urllib.error.HTTPError as e:
                   assert e.code in (403,404,410), (path,e.code)
               else: raise AssertionError('Unexpected publicly available private path: '+path)
-          print('PASS: seven canonical pages, two scripts, robots, sitemap and two private-path checks')
+          print('PASS: eight canonical pages, three assets, robots, sitemap and two private-path checks')
           PY
