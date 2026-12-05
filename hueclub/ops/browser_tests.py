@@ -78,7 +78,7 @@ class StudioTests(unittest.TestCase):
         p=self.page
         for width in (320, 375, 768, 1440):
             p.set_viewport_size({'width':width,'height':812})
-            for path in ('/','/guides.html','/swatch.html','/privacy.html','/alcohol-marker-color-matching.html','/alcohol-marker-color-palettes.html','/printable-alcohol-marker-swatch-chart.html'):
+            for path in ('/','/guides.html','/swatch.html','/privacy.html','/alcohol-marker-color-matching.html','/alcohol-marker-color-palettes.html','/printable-alcohol-marker-swatch-chart.html','/coloring-project-journal.html'):
                 response=p.goto(BASE+path,wait_until='domcontentloaded')
                 self.assertEqual(response.status,200,path)
                 self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'),(width,path))
@@ -102,6 +102,43 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(actual,expected)
         p.get_by_role('button',name='Reset scene colors').click()
         self.assertNotEqual(p.locator('[data-region="0"]').evaluate('(el)=>getComputedStyle(el).fill'),expected)
+    def test_journal_save_restore_and_inventory(self):
+        p=self.page
+        p.locator('#save').click()
+        p.locator('#brand').fill('Test brand')
+        p.locator('#code').fill('R01')
+        p.locator('#color').fill('#ff0000')
+        p.locator('#markerForm button[type=submit]').click()
+        p.goto(BASE+'/coloring-project-journal.html')
+        expect(p.locator('#coverage')).to_contain_text('1 saved swatches')
+        p.locator('#name').fill('Winter test')
+        p.locator('#state').select_option('Completed')
+        p.locator('#usePalette').click()
+        expect(p.locator('#recipe .recipe')).to_have_count(6)
+        p.locator('#recipe [data-field=code]').first.fill('R01')
+        p.locator('#photo').set_input_files({'name':'fixture.png','mimeType':'image/png','buffer':png_fixture()})
+        expect(p.locator('#status')).to_contain_text('Reference image prepared')
+        p.locator('#form button[type=submit]').click()
+        expect(p.locator('#status')).to_contain_text('Project saved')
+        p.reload()
+        p.locator('#projects button').first.click()
+        expect(p.locator('#name')).to_have_value('Winter test')
+        expect(p.locator('#preview')).to_be_visible()
+        p.evaluate('window.print=()=>{}')
+        p.locator('#print').click()
+        expect(p.locator('#printCard')).to_contain_text('Winter test')
+        with p.expect_download() as download:
+            p.locator('#export').click()
+        self.assertEqual(download.value.suggested_filename,'hueclub-projects.json')
+        backup=Path(download.value.path()).read_bytes()
+        p.once('dialog',lambda d:d.accept())
+        p.locator('#delete').click()
+        expect(p.locator('#count')).to_contain_text('0 projects')
+        p.locator('#backupFile').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':backup})
+        expect(p.locator('#count')).to_contain_text('1 projects')
+        p.locator('#backupFile').set_input_files({'name':'backup.json','mimeType':'application/json','buffer':backup})
+        expect(p.locator('#libraryStatus')).to_contain_text('0 projects imported')
+        expect(p.locator('#count')).to_contain_text('1 projects')
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
