@@ -1,3 +1,93 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Create color palettes, match your own alcohol markers and print a personal swatch chart."><title>Free alcohol marker coloring tools &amp; palette generator | HueClub</title><style>
-:root{--ink:#283d36;--paper:#faf7f0;--green:#dce9d7;--pink:#f4dfd9;--line:#e2ddd1}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}header,main,footer{max-width:1120px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{font:bold 27px Georgia,serif;letter-spacing:-1.5px}nav a{margin-left:16px;color:inherit;text-decoration:none}h1,h2{font-family:Georgia,serif;line-height:1.1;letter-spacing:-1px}h1{font-size:clamp(42px,7vw,78px);margin:10px 0 18px}h2{font-size:29px;margin:8px 0 18px}.hero{padding:46px 30px;background:var(--green);border-radius:26px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:center}.art{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transform:rotate(-5deg)}.art span{aspect-ratio:1;border-radius:48% 48% 10px 10px}.eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:2px}button,.button{border:0;background:var(--ink);color:white;border-radius:10px;padding:11px 15px;font-weight:650;cursor:pointer;text-decoration:none}button.secondary{background:white;color:var(--ink);border:1px solid var(--line)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d69875;outline-offset:3px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}.card{background:#fffdf9;border:1px solid var(--line);border-radius:20px;padding:23px;min-width:0}.wide{grid-column:1/-1}.palette{display:flex;gap:6px;margin:18px 0;flex-wrap:wrap}.swatch{flex:1;min-width:65px;text-align:center}.swatch button{height:74px;width:100%;border:1px solid #0001;border-radius:10px;padding:0}.swatch small{display:block;font-size:11px;margin-top:4px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}input:not([type=color]),select{padding:10px;border:1px solid var(--line);border-radius:8px;max-width:100%;background:white;color:var(--ink)}input[type=color]{height:40px;width:55px;padding:2px;border:1px solid var(--line);border-radius:8px;background:white}label{display:block;font-size:12px;font-weight:650;margin:8px 0 4px}.muted{color:#64736b;font-size:13px}.marker{display:flex;gap:9px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.dot{height:27px;width:27px;border-radius:6px;border:1px solid #0002;flex-shrink:0}.marker button{margin-left:auto;padding:5px 10px}#matches{margin-top:12px}#photoPreview{max-height:150px;max-width:100%;border-radius:10px;display:block;margin-top:12px}#photoPreview[hidden]{display:none}.product{background:var(--pink);border-radius:14px;padding:18px}.pill{display:inline-block;border-radius:20px;background:white;padding:5px 12px;font-size:12px}footer{color:#64736b;font-size:12px}.notice{min-height:22px;font-size:13px}@media(max-width:720px){.grid,.hero{grid-template-columns:1fr}.art{display:none}header{padding:16px;flex-wrap:wrap}nav a{margin-left:10px;font-size:12px}main{padding:15px}.wide{grid-column:auto}.hero{padding:30px 22px}}@media print{header,.hero,footer,.card:not(#inventory),#inventory form,#inventory button,#inventory .muted{display:none!important}.grid{display:block}#inventory{border:0}.marker{break-inside:avoid}}
-</style></head><body><header><div class="brand">hueclub<span style="color:#bc7865">.</span></div><nav><a href="#studio">Studio</a><a href="#inventory">My markers</a><a href="#library">Library</a><a href="guides.html">Free resources</a><a href="#shop">Shop</a></nav></header><main><section class="hero"><div><div class="eyebrow">A little color every day</div><h1>Make your next<br>page beautiful.</h1><p>Find your palette, organize your markers and turn inspiration into a coloring ritual.</p><a class="button" href="#studio">Open your studio</a></div><div class="art" aria-hidden="true"><span style="background:#d6a29c"></span><span style="background:#ebca9b"></span><span style="background:#a7b8a0"></span><span style="background:#c6b4cc"></span><span style="background:#e8a782"></span><span style="background:#8baca4"></span></div></section><div class="grid" id="studio"><section class="card"><div class="eyebrow">01 / Palette studio</div><h2>Find your colors</h2><label for="theme">Mood</label><div class="row"><select id="theme"><option value="cozy">Cozy morning</option><option value="winter">Winter cottage</option><option value="garden">Secret garden</option><option value="retro">Retro candy</option><option value="random">Surprise me</option></select><button id="generate">Generate</button></div><div class="palette" id="palette"></div><div class="row"><button id="save" class="secondary">Save palette</button><button id="export" class="secondary">Export CSV</button></div><div id="status" class="notice" role="status"></div><p class="muted">Digital colors are approximations; test on your own paper.</p></section><section class="card"><div class="eyebrow">02 / Photo inspiration</div><h2>Capture a mood</h2><p>Upload an inspiration photo to extract a palette locally. Your photo is not sent to a server.</p><label for="photo">Choose an image</label><input type="file" id="photo" accept="image/*"><img id="photoPreview" alt="Selected inspiration" hidden><div id="photoStatus" class="notice" role="status"></div></section><section class="card" id="inventory"><div class="eyebrow">03 / Your collection</div><h2>My marker library</h2><form id="markerForm"><div class="row"><div><label for="brand">Brand</label><input id="brand" required maxlength="50" placeholder="Brand"></div><div><label for="code">Marker code</label><input id="code" required maxlength="50" placeholder="Code"></div><div><label for="color">Swatch color</label><input type="color" id="color" value="#b78077"></div></div><button style="margin-top:12px" type="submit">Add marker</button></form><p class="muted">Enter your own measured or visually sampled swatches. No invented manufacturer color data.</p><div id="markers"></div><button class="secondary" id="print" style="margin-top:16px">Print collection</button></section><section class="card"><div class="eyebrow">04 / Color match</div><h2>Use what you own</h2><p>Find the closest saved marker for each color in your current palette.</p><button id="match">Match my palette</button><div id="matches" aria-live="polite"></div><p class="muted">Approximate CIELAB ΔE76 distance; physical ink and paper can change appearance.</p></section><section class="card wide" id="library"><div class="eyebrow">05 / Your library</div><h2>Saved palettes</h2><div id="saved"></div></section><section class="card wide" id="shop"><div class="eyebrow">06 / Studio shop</div><h2>Printables &amp; collections</h2><div class="product"><span class="pill">Free prototype</span><h3>Personal swatch organizer</h3><p>Print your own blank swatch chart and record colors from any marker brand.</p><a class="button" href="swatch.html">Open printable</a></div><div class="grid" style="margin-top:14px"><article class="product" style="background:#dce9d7"><h3>Marker Swatch Library</h3><p>Organize your collection with coordinated blank swatch layouts.</p><!-- HUECLUB_BUY_SWATCH --></article><article class="product"><h3>Palette Card Collection</h3><p>Plan your next coloring session with printable color-combination cards.</p><!-- HUECLUB_BUY_PALETTE --></article><article class="product wide" style="background:#e9e1ef"><h3>Complete Marker Studio Bundle</h3><p>Bring marker organization, palette planning and coloring project worksheets together.</p><!-- HUECLUB_BUY_BUNDLE --></article></div><p class="muted">Premium collections are in development. Only products marked available can be purchased through our authorized storefront.</p></section></div></main><footer>HueClub · Independent coloring tools · Local-first preview. Saved data stays in this browser; clearing site data removes it. Not affiliated with marker manufacturers. · <a href="privacy.html">Privacy and local data</a></footer><script src="colors.js"></script><script src="app.js"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Create color palettes, match your own alcohol markers and print a personal swatch chart."><title>Free alcohol marker coloring tools &amp; palette generator | HueClub</title><link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<a class="skip" href="#studio">Skip to palette studio</a>
+<header class="site-header"><div class="shell topbar">
+  <a class="brand" href="index.html">hueclub<span>.</span></a>
+  <nav aria-label="Studio sections"><a href="#studio">Palette</a><a href="#inventory">Markers</a><a href="#library">Saved</a><a href="guides.html">Guides</a><a href="#shop">Shop</a></nav>
+</div></header>
+<main class="shell">
+  <div class="intro"><p class="eyebrow">THE COLORING DESK</p>
+  <h1>Find your next coloring palette.</h1>
+  <p>Try a mood, see it on a sample scene, and match the colors to markers you already own.</p></div>
+  <noscript><p>Enable JavaScript to use the studio. <a href="swatch.html">The printable swatch chart</a> also needs JavaScript to generate the chart.</p></noscript>
+  <section class="desk" id="studio" aria-labelledby="studio-title">
+    <div class="panel studio">
+      <div class="section-heading"><div><p class="eyebrow">01 / BUILD A PALETTE</p><h2 id="studio-title">Palette studio</h2></div><span class="label">Free · No sign-in</span></div>
+      <div class="moods" id="moods" role="group" aria-label="Starting palettes">
+        <button type="button" data-theme="cozy" aria-pressed="true">Cozy morning</button><button type="button" data-theme="winter" aria-pressed="false">Winter cottage</button><button type="button" data-theme="garden" aria-pressed="false">Secret garden</button><button type="button" data-theme="retro" aria-pressed="false">Retro candy</button><button type="button" data-theme="random" aria-pressed="false">Surprise me</button>
+      </div>
+      <p class="subtle" id="palette-help">Pick a color to paint with. Lock the colors you want to keep before rerolling.</p>
+      <div class="palette" id="palette" role="group" aria-label="Palette colors" aria-describedby="palette-help"></div>
+      <div class="actions">
+        <button type="button" id="generate">Reroll unlocked</button><button type="button" class="quiet" id="save">Save palette</button><button type="button" class="quiet" id="export">Export CSV</button><a class="text-link paint-jump" href="#scene-panel">Paint scene</a>
+      </div>
+      <p id="status" class="status" role="status"></p>
+      <details class="photo"><summary>Start from a photo</summary>
+        <p class="subtle">Extract colors from an image. It stays on this device.</p>
+        <label for="photo">Choose a photo, up to 15 MB</label><input type="file" id="photo" accept="image/*">
+        <img id="photoPreview" alt="Selected inspiration photo" hidden><p id="photoStatus" class="status" role="status"></p>
+      </details>
+    </div>
+    <div class="panel preview" id="scene-panel">
+      <p class="eyebrow">02 / TRY THE COLORS</p><h2>Color a tiny landscape</h2>
+      <p class="subtle">Select a swatch, then tap the picture or choose one of the named areas.</p>
+      <svg id="scene" viewBox="0 0 360 246" role="img" aria-label="A small landscape with sky, sun, hills, lake, cabin, and roof">
+        <defs><clipPath id="scene-clip"><rect x="1" y="1" width="358" height="244" rx="24"/></clipPath></defs>
+        <g clip-path="url(#scene-clip)" stroke="#332d27" stroke-width="2.3" stroke-linejoin="round">
+          <path data-region="0" style="fill:#f1dfc1" d="M0 0h360v246H0z"/>
+          <circle data-region="1" style="fill:#e8c9a0" cx="261" cy="67" r="30"/>
+          <path data-region="2" style="fill:#a7b49a" d="M-5 161 95 64l53 61 56-36 53 47 38-32 70 51v91H-5z"/>
+          <path data-region="3" style="fill:#89a7a0" d="M-5 196c56-17 99 17 168 2 73-16 131-31 205-7v59H-5z"/>
+          <path data-region="4" style="fill:#d9a69d" d="M166 140h67v49h-67z"/><path data-region="5" style="fill:#9c8178" d="m155 143 44-37 44 37z"/>
+          <path fill="none" d="M191 189v-27h16v27m-87 31h33m96-12h40m-21 20h38M58 131l-13 23h27zm0 23v17m229-31-10 19h20zm0 19v19"/>
+        </g>
+      </svg>
+      <div class="region-actions" id="regions" role="group" aria-label="Paint scene area"></div>
+      <button type="button" class="quiet reset" id="resetScene">Reset scene colors</button>
+      <p id="sceneStatus" class="sr-only" role="status"></p>
+    </div>
+  </section>
+  <div class="desk secondary-desk">
+    <section class="panel" id="inventory" aria-labelledby="inventory-title">
+      <p class="eyebrow">03 / USE WHAT YOU OWN</p><h2 id="inventory-title">My markers</h2>
+      <p class="subtle">Add colors you’ve swatched. These entries stay in this browser.</p>
+      <form id="markerForm">
+        <div class="marker-fields">
+          <div><label for="brand">Brand</label><input id="brand" required maxlength="50" placeholder="e.g. My marker set"></div>
+          <div><label for="code">Marker code</label><input id="code" required maxlength="50" placeholder="e.g. R12"></div>
+          <div><label for="color">Swatch</label><input type="color" id="color" value="#b78077"></div>
+        </div>
+        <div class="actions"><button type="submit">Add marker</button><button type="button" class="quiet" id="print">Print collection</button></div>
+      </form>
+      <p id="markerStatus" class="status" role="status"></p><div id="markers"></div>
+    </section>
+    <section class="panel" id="compare">
+      <p class="eyebrow">04 / COMPARE</p><h2>Match your markers</h2>
+      <p class="subtle">See your closest saved swatch for each palette color. Lower ΔE means a closer digital match; test the ink on paper.</p>
+      <div class="actions"><button type="button" id="match">Match my palette</button><a class="text-link" href="#inventory">Add swatches first</a></div>
+      <div id="matches"></div><p id="matchStatus" class="status" role="status"></p>
+    </section>
+  </div>
+  <section class="panel shelf" id="library"><p class="eyebrow">05 / KEEP A FAVORITE</p><h2>Saved palettes</h2><p class="subtle">Return to a palette later or try it on the sample scene.</p><div id="saved"></div><p id="savedStatus" class="status" role="status"></p></section>
+  <section class="panel shop" id="shop"><p class="eyebrow">06 / STUDIO SHOP</p><h2>Printables &amp; collections</h2>
+    <p class="subtle">Start with the free blank <a class="text-link" href="swatch.html">personal swatch organizer</a>. Premium collections are in development. Only products marked available can be purchased through our authorized storefront.</p>
+    <div class="shop-grid">
+      <article><h3>Marker Swatch Library</h3><p>Organize your collection with coordinated blank swatch layouts.</p><!-- HUECLUB_BUY_SWATCH --></article>
+      <article><h3>Palette Card Collection</h3><p>Plan your next coloring session with printable color-combination cards.</p><!-- HUECLUB_BUY_PALETTE --></article>
+      <article><h3>Complete Marker Studio Bundle</h3><p>Bring marker organization, palette planning and coloring project worksheets together.</p><!-- HUECLUB_BUY_BUNDLE --></article>
+    </div>
+  </section>
+  <section class="resources" aria-labelledby="resource-title"><p class="eyebrow">TAKE IT OFFSCREEN</p><h2 id="resource-title">Keep coloring</h2>
+    <div class="resource-links">
+      <a href="swatch.html"><strong>Print a swatch sheet</strong><span>48 blank swatches for any marker set.</span></a>
+      <a href="alcohol-marker-color-palettes.html"><strong>Explore palette ideas</strong><span>Color combinations to try on paper.</span></a>
+      <a href="alcohol-marker-color-matching.html"><strong>Learn to match markers</strong><span>Get closer to the colors you intended.</span></a>
+    </div>
+  </section>
+</main>
+<footer class="shell site-footer"><span>HueClub · Independent alcohol marker coloring tools · Not affiliated with marker manufacturers.</span><a href="privacy.html">Privacy and local data</a></footer>
+<script src="colors.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
