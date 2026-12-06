@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 from build import configure_homepage
+from test_analytics_readiness import DisabledBrowserAnalyticsTests  # Include the privacy gate in the existing CI command.
 
 PAGE=Path('hueclub/site/index.html').read_text()
 
