@@ -67,7 +67,7 @@ def configure_analytics(page, name, env):
         return page
     if name=='privacy.html':
         old='This preview has no customer account, integrated analytics or checkout. If those features are introduced, this notice will need to be updated to reflect the actual services and data practices.'
-        new='This preview has no customer account or integrated checkout. Optional Google Analytics on public resource pages measures page visits after you choose Allow analytics. Google may receive device, network and page information and set cookies. Analytics is not enabled on the coloring studio, swatch workspace or journal. Use the controls below to withdraw consent for future collection. Withdrawing consent does not erase previously collected data.'
+        new='This preview has no customer account or integrated checkout. Optional Google Analytics on public resource pages measures page visits after you choose Allow analytics. Google may receive device, network and page information and set cookies. Analytics is not enabled on the coloring studio, swatch workspace or journal. Use the controls below to withdraw consent for future collection. Withdrawing consent does not remove existing cookies or erase previously collected data.'
         if old not in page:
             raise ValueError('Review privacy notice before enabling analytics')
         page=page.replace(old,new,1)
@@ -83,14 +83,23 @@ def configure_analytics(page, name, env):
       var status=document.getElementById('hc-analytics-status');
       function read(){try{return localStorage.getItem(key);}catch(e){return null;}}
       function save(value){try{localStorage.setItem(key,value);return true;}catch(e){return false;}}
+      function stop(){
+        window['ga-disable-'+id]=true;
+        status.textContent=' Analytics declined.';
+      }
       function start(){
-        if(started)return;
+        if(started){
+          // Tag was already shut off in this tab; use a fresh document for the new decision.
+          if(window['ga-disable-'+id]&&read()==='yes')location.reload();
+          return;
+        }
         started=true;
         window['ga-disable-'+id]=false;
         window.dataLayer=window.dataLayer||[];
         function gtag(){window.dataLayer.push(arguments);}
+        gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
         gtag('js',new Date());
-        gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
+        gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:''});
         gtag('event','page_view',{page_location:location.origin+location.pathname,page_referrer:'',page_title:document.title});
         var s=document.createElement('script');s.async=true;
         s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
@@ -99,11 +108,17 @@ def configure_analytics(page, name, env):
       }
       document.getElementById('hc-analytics-allow').addEventListener('click',function(){save('yes');start();});
       document.getElementById('hc-analytics-decline').addEventListener('click',function(){
-        window['ga-disable-'+id]=true;save('no');
-        if(started){location.reload();return;}
-        status.textContent=' Analytics declined.';
+        var saved=save('no');stop();
+        if(started&&saved)location.reload();
+      });
+      window.addEventListener('storage',function(event){
+        if((event.key===key||event.key===null)&&read()!=='yes')stop();
+      });
+      window.addEventListener('pageshow',function(event){
+        if(event.persisted&&read()!=='yes')stop();
       });
       if(read()==='yes')start();
+      else if(read()==='no')stop();
       else status.textContent=' Analytics disabled.';
     })();
     </script>'''
