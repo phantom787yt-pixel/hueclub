@@ -1,30 +1,28 @@
 import unittest
-from build import configure_analytics, SRC
+from build import ASSETS, PAGES, SRC, enforce_no_browser_analytics
 
-class AnalyticsReadiness(unittest.TestCase):
-    def test_disabled_default(self):
-        page=(SRC/'guides.html').read_text()
-        self.assertEqual(configure_analytics(page,'guides.html',{}),page)
-    def test_invalid_identifier(self):
-        with self.assertRaises(ValueError):
-            configure_analytics('</body>','guides.html',{'HUECLUB_GA4_MEASUREMENT_ID':'bad'})
-    def test_private_pages_excluded(self):
-        env={'HUECLUB_GA4_MEASUREMENT_ID':'G-TEST123456'}
-        for name in ('index.html','swatch.html','coloring-project-journal.html'):
-            page=(SRC/name).read_text()
-            self.assertEqual(configure_analytics(page,name,env),page)
-    def test_opt_in_controls(self):
-        page=configure_analytics((SRC/'guides.html').read_text(),'guides.html',{'HUECLUB_GA4_MEASUREMENT_ID':'G-TEST123456'})
-        for expected in ('Allow analytics','Decline analytics','send_page_view:false',"if(read()==='yes')start()", 'location.origin+location.pathname'):
-            self.assertIn(expected,page)
-        for expected in ("ad_storage:'denied'", "page_referrer:''", "addEventListener('storage'", "addEventListener('pageshow'", "window['ga-disable-'+id]=true"):
-            self.assertIn(expected,page)
-        self.assertNotIn('<script src="https://www.googletagmanager.com',page)
-    def test_privacy_notice(self):
-        page=configure_analytics((SRC/'privacy.html').read_text(),'privacy.html',{'HUECLUB_GA4_MEASUREMENT_ID':'G-TEST123456'})
-        self.assertIn('Optional Google Analytics',page)
-        self.assertIn('withdraw consent',page)
-        self.assertIn('does not remove existing cookies',page)
 
-if __name__=='__main__':
+class DisabledBrowserAnalyticsTests(unittest.TestCase):
+    def test_missing_empty_and_blank_setting_are_safe(self):
+        for config in ({}, {'HUECLUB_GA4_MEASUREMENT_ID': ''}, {'HUECLUB_GA4_MEASUREMENT_ID': '  '}):
+            with self.subTest(config=config):
+                self.assertIsNone(enforce_no_browser_analytics(config))
+
+    def test_nonempty_setting_fails_closed_without_exposing_the_value(self):
+        for value in ('G-SYNTHETIC12345', 'arbitrary nonempty setting'):
+            with self.subTest(value=value), self.assertRaisesRegex(
+                    ValueError, 'Browser analytics are disabled; unset HUECLUB_GA4_MEASUREMENT_ID') as cm:
+                enforce_no_browser_analytics({'HUECLUB_GA4_MEASUREMENT_ID': value})
+            self.assertNotIn(value, str(cm.exception))
+
+    def test_public_source_has_no_browser_tracking_hooks(self):
+        for name in PAGES + ASSETS:
+            with self.subTest(name=name):
+                source = (SRC / name).read_text().lower()
+                for marker in ('googletagmanager.com', 'google-analytics.com', 'analytics.google.com',
+                               'doubleclick.net', 'clarity.ms', 'hc-analytics-consent-v1'):
+                    self.assertNotIn(marker, source)
+
+
+if __name__ == '__main__':
     unittest.main()
