@@ -161,6 +161,29 @@ class StudioTests(unittest.TestCase):
         p.get_by_role('link',name='Explore the Studio Bundle').click()
         expect(p.locator('#bundle')).to_be_visible()
         expect(p.locator('#bundle h3')).to_contain_text('Complete Marker Studio Bundle')
+    def test_custom_swatch_chart(self):
+        p=self.page
+        p.evaluate("""localStorage.setItem('hueclub.markers',JSON.stringify(Array.from({length:25},(_,i)=>({brand:'Test',code:'M'+(i+1),color:'#123456'}))))""")
+        p.goto(BASE+'/swatch.html')
+        expect(p.locator('#grid .cell')).to_have_count(48)
+        p.locator('#count').select_option('12')
+        expect(p.locator('#grid .cell')).to_have_count(12)
+        p.locator('#import').click()
+        expect(p.locator('#grid .cell small').first).to_have_text('Test M1')
+        expect(p.locator('#status')).to_contain_text('25 saved markers')
+        p.locator('#batch').select_option('2')
+        expect(p.locator('#grid .cell small').first).to_have_text('Test M25')
+        expect(p.locator('#grid .cell small').nth(1)).to_have_text('Code: ______')
+        p.locator('#paper').select_option('A4')
+        self.assertIn('size:A4',p.locator('#page-size').text_content())
+        p.emulate_media(media='print')
+        expect(p.locator('.controls')).not_to_be_visible()
+        expect(p.locator('#grid .cell')).to_have_count(12)
+        p.emulate_media(media='screen')
+        p.locator('#blank').click()
+        expect(p.locator('#grid .cell small').first).to_have_text('Code: ______')
+        p.locator('#count').select_option('48')
+        expect(p.locator('#grid .cell')).to_have_count(48)
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
