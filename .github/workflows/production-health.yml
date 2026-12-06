@@ -41,12 +41,17 @@ jobs:
           live_urls = {e.text for e in discovered.findall('.//{http://www.sitemaps.org/schemas/sitemap/0.9}loc')}
           if os.environ.get('GITHUB_EVENT_NAME') != 'pull_request' or base+new_path in live_urls:
               paths.append(new_path)
+          catalog_path = '/catalog.html'
+          if os.environ.get('GITHUB_EVENT_NAME') != 'pull_request' or base+catalog_path in live_urls:
+              paths.append(catalog_path)
           for path in paths:
               html=fetch(path); p=Canonical(); p.feed(html)
               assert p.urls == [base+path], (path,p.urls)
               assert '<title>' in html.lower(), path
               print('OK',path)
-          for path in ['/app.js','/colors.js','/studio.css']:
+          assets = ['/app.js','/colors.js','/studio.css']
+          if catalog_path in paths: assets.append('/catalog.js')
+          for path in assets:
               assert len(fetch(path)) > 100, path
               print('OK',path)
           robots=fetch('/robots.txt')
@@ -59,5 +64,5 @@ jobs:
               except urllib.error.HTTPError as e:
                   assert e.code in (403,404,410), (path,e.code)
               else: raise AssertionError('Unexpected publicly available private path: '+path)
-          print('PASS: canonical pages, three assets, robots, sitemap and two private-path checks')
+          print('PASS: canonical pages, expected assets, robots, sitemap and two private-path checks')
           PY

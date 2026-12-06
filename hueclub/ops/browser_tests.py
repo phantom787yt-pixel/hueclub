@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 BASE=os.environ.get('HUECLUB_TEST_ORIGIN','http://127.0.0.1:8080').rstrip('/')
-DIGITAL_CATALOG='https://payhip.com/u179633190168927059482'
+DIGITAL_CATALOG='catalog.html'
 def png_fixture():
     def chunk(kind, data):
         return struct.pack('!I',len(data))+kind+data+struct.pack('!I',zlib.crc32(kind+data)&0xffffffff)
@@ -15,7 +15,8 @@ class StudioTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pw=sync_playwright().start()
-        cls.browser=cls.pw.chromium.launch()
+        executable=os.environ.get('HUECLUB_TEST_CHROMIUM')
+        cls.browser=cls.pw.chromium.launch(executable_path=executable)
     @classmethod
     def tearDownClass(cls):
         cls.browser.close()
@@ -208,9 +209,89 @@ class StudioTests(unittest.TestCase):
                 expect(catalog).to_have_count(1)
                 expect(catalog).to_be_visible()
                 expect(catalog).to_have_attribute('href',DIGITAL_CATALOG)
-                expect(catalog).to_have_attribute('referrerpolicy','no-referrer')
                 expect(p.get_by_role('link',name=free_label,exact=True)).to_have_attribute('href',free_href)
         expect(p.get_by_role('button',name='Print / save all 3 pages')).to_be_visible()
         p.emulate_media(media='print')
         expect(catalog).to_be_hidden()
+    def test_public_catalog_filter_sort_and_reset(self):
+        p=self.page
+        requests=[]
+        p.on('request', lambda request: requests.append(request.url))
+        p.get_by_role('navigation',name='Studio sections').get_by_role('link',name='Shop',exact=True).click()
+        expect(p).to_have_url(BASE+'/catalog.html')
+        cards=p.locator('#catalog-items .card')
+        total=cards.count()
+        self.assertGreaterEqual(total,106)
+        urls=cards.locator('.product-cta').evaluate_all('(links) => links.map(a => a.getAttribute("href"))')
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertTrue(all(re.fullmatch(r'https://payhip\.com/b/[a-zA-Z0-9_-]+',url) for url in urls))
+        category=p.get_by_label('Category')
+        expect(category.locator('option')).to_have_count(6)
+        category.select_option('bundles')
+        visible=p.locator('#catalog-items .card:visible')
+        self.assertGreaterEqual(visible.count(),4)
+        self.assertTrue(all(r=='bundles' for r in visible.evaluate_all('(rows) => rows.map(r => r.dataset.category)')))
+        category.select_option('')
+        query=p.get_by_label('Search products')
+        query.fill('blénd láb')
+        expect(visible).to_have_count(1)
+        expect(visible.first).to_contain_text('Blend Lab',ignore_case=True)
+        query.fill('not-a-real-product-no-match')
+        expect(p.get_by_text('No products match.',exact=False)).to_be_visible()
+        p.get_by_role('button',name='Clear filters').click()
+        expect(visible).to_have_count(total)
+        sort=p.get_by_label('Sort by')
+        sort.select_option('price-up')
+        a=visible.evaluate_all('(rows) => rows.map(r => Number(r.dataset.price))')
+        self.assertEqual(a, sorted(a))
+        sort.select_option('price-down')
+        b=visible.evaluate_all('(rows) => rows.map(r => Number(r.dataset.price))')
+        self.assertEqual(b, sorted(a,reverse=True))
+        sort.select_option('title')
+        titles=visible.locator('h2').all_text_contents()
+        expected=p.evaluate('(titles) => titles.slice().sort(new Intl.Collator("en",{numeric:true,sensitivity:"base"}).compare)',titles)
+        self.assertEqual(titles,expected)
+        p.set_viewport_size({'width':320,'height':800})
+        self.assertTrue(p.evaluate('document.documentElement.scrollWidth === 320'))
+        header=p.get_by_role('banner')
+        mobile_nav=header.get_by_role('navigation',name='HueClub')
+        expect(mobile_nav.get_by_role('link')).to_have_count(3)
+        expect(mobile_nav.get_by_role('link',name='Shop')).to_have_attribute('aria-current','page')
+        expect(header.locator('.brand, img, svg')).to_have_count(0)
+        expect(p.get_by_role('heading',level=1)).to_have_count(1)
+        for link in mobile_nav.get_by_role('link').all():
+            self.assertGreaterEqual(link.bounding_box()['height'],52)
+        group=p.locator('#catalog-controls')
+        full_width=group.bounding_box()['width']
+        for target in (query, category, sort, p.get_by_role('button',name='Clear filters')):
+            with self.subTest(target=target):
+                bounds=target.bounding_box()
+                self.assertGreaterEqual(bounds['height'],52)
+                self.assertAlmostEqual(bounds['width'],full_width,delta=1)
+        first_card=visible.first
+        cta=first_card.get_by_role('link',name=re.compile(r'^View on Payhip: .+'))
+        self.assertGreaterEqual(cta.bounding_box()['height'],52)
+        self.assertGreaterEqual(cta.bounding_box()['width'],first_card.bounding_box()['width']-40)
+        sort.focus()
+        p.keyboard.press('Tab')
+        p.keyboard.press('Tab')
+        expect(cta).to_be_focused()
+        self.assertTrue(cta.evaluate("(link) => getComputedStyle(link).outlineWidth === '3px'"))
+        p.set_viewport_size({'width':1280,'height':900})
+        self.assertGreaterEqual(cta.bounding_box()['height'],48)
+        self.assertGreaterEqual(query.bounding_box()['height'],48)
+        self.assertTrue(all(u.startswith(BASE+'/') for u in requests))
+
+    def test_catalog_has_full_non_script_baseline(self):
+        context=self.browser.new_context(java_script_enabled=False)
+        try:
+            p=context.new_page()
+            p.goto(BASE+'/catalog.html',wait_until='domcontentloaded')
+            self.assertGreaterEqual(p.locator('#catalog-items .product-cta').count(),106)
+            expect(p.locator('#catalog-controls')).to_be_hidden()
+            expect(p.locator('noscript p')).to_be_visible()
+            expect(p.locator('link[rel=canonical]')).to_have_attribute('href',re.compile(r'^https://[^/]+/catalog\.html$'))
+        finally:
+            context.close()
+
 if __name__=='__main__': unittest.main(verbosity=2)

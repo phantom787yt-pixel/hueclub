@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shop coloring downloads and marker tools | HueClub</title>
+  <meta name="description" content="Find original printable coloring pages, alcohol marker exercises, swatch organizers, offline digital tools and bundles from HueClub.">
+  <style>
+  *,*::before,*::after{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:#faf7f0;color:#253c33;font:1rem/1.55 system-ui,sans-serif}
+  a{color:#284e40}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #87513f;outline-offset:3px}
+  header,main,footer{max-width:76rem;margin:auto;padding:1.1rem clamp(1rem,4vw,3rem)}
+  header{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:.75rem;border-bottom:1px solid #d9d7cc}
+  nav{display:flex;flex-wrap:wrap;gap:.25rem .65rem}nav a{display:flex;align-items:center;min-height:max(48px,3rem);padding:0 .25rem}.eyebrow,.category{letter-spacing:.09em;text-transform:uppercase;font-size:.76rem;font-weight:750}
+  .intro{padding:clamp(1.15rem,4vw,2.8rem);background:#e2ebda;border-radius:1.2rem;margin-top:1rem}
+  h1,h2{font-family:Georgia,serif;line-height:1.13;margin:.3rem 0 .7rem}h1{font-size:clamp(2.2rem,6vw,4.1rem)}h2{font-size:clamp(1.25rem,3vw,1.6rem)}
+  p{margin:.45rem 0 .85rem}.intro p:last-child{margin-bottom:0}.muted{color:#485c51;font-size:.92rem}.controls{display:grid;grid-template-columns:minmax(12rem,2fr) 1fr 1fr auto;gap:.7rem;align-items:end;margin:1.3rem 0}
+  [hidden]{display:none!important}label{display:block;font-weight:700}input,select,button{max-width:100%;font:inherit;border:1px solid #78877a;border-radius:.55rem;background:#fffdf9;color:#253c33;padding:.63rem .7rem;min-height:max(48px,3rem)}
+  input,select{display:block;width:100%;margin-top:.3rem}button{cursor:pointer;font-weight:700}.controls button:hover{background:#e9f0e5}
+  .catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:.9rem;list-style:none;margin:1rem 0;padding:0}
+  .card{display:flex;flex-direction:column;min-width:0;background:#fffdf9;border:1px solid #dedad0;border-radius:.9rem;padding:1.1rem;overflow-wrap:anywhere}
+  .category{color:#485e51}.card h2{flex:1}.price{font-weight:750;margin:0 0 .8rem}
+  .product-cta{display:flex;width:100%;min-height:max(48px,3rem);align-items:center;justify-content:center;gap:.5em;padding:.55rem .7rem;background:#284e40;color:#fffdf9;border-radius:.55rem;font-weight:750;text-align:center;text-decoration:none}
+  .product-cta:hover{background:#1e3b31;text-decoration:underline;text-underline-offset:.15em}
+  .empty,.noscript{border:1px solid #c6c0af;padding:1rem;border-radius:.65rem;background:#fffdf9}
+  footer{border-top:1px solid #d9d7cc;color:#485c51;font-size:.9rem}
+  @media(max-width:50rem){.controls{grid-template-columns:1fr 1fr}.controls>div:first-child{grid-column:1/-1}.controls>button{justify-self:start}}
+  @media(max-width:40rem){.controls input,.controls select,.controls button,.product-cta,nav a{min-height:max(52px,3.25rem)}.controls>button{justify-self:stretch}}
+  @media(max-width:28rem){.controls{grid-template-columns:1fr}}
+  </style>
+  <script defer src="catalog.js"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="HueClub">
+      <a href="index.html">Studio</a>
+      <a href="guides.html">Free resources</a>
+      <a href="catalog.html" aria-current="page">Shop</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">HueClub downloads</p>
+      <h1>Color something new.</h1>
+      <p>Shop original coloring pages, alcohol marker practice, collection organizers, offline tools and digital bundles.</p>
+      <p class="muted">All items are digital downloads. Checkout and delivery are on Payhip. Displayed prices are in USD; see the product page for the current price.</p>
+    </div>
+    <form class="controls" id="catalog-controls" role="search" aria-label="Find products" hidden>
+      <div><label for="catalog-query">Search products</label><input type="search" id="catalog-query" placeholder="Try blending or swatches" autocomplete="off"></div>
+      <div><label for="catalog-category">Category</label><select id="catalog-category">
+        <option value="">All categories</option>
+        <!-- CATALOG_CATEGORIES -->
+      </select></div>
+      <div><label for="catalog-sort">Sort by</label><select id="catalog-sort">
+        <option value="catalog">Catalog order</option>
+        <option value="title">Name: A to Z</option>
+        <option value="price-up">Price: low to high</option>
+        <option value="price-down">Price: high to low</option>
+      </select></div>
+      <button type="reset">Clear filters</button>
+    </form>
+    <noscript><p class="noscript">All product links are below. Use your browser’s Find command to search without JavaScript.</p></noscript>
+    <p id="catalog-count" class="muted" role="status" aria-atomic="true"><!-- CATALOG_COUNT --></p>
+    <p id="catalog-empty" class="empty" hidden>No products match. Try another search or clear the filters.</p>
+    <ul class="catalog" id="catalog-items" aria-label="HueClub products">
+      <!-- CATALOG_PRODUCTS -->
+    </ul>
+  </main>
+  <footer>HueClub · <a href="privacy.html">Privacy</a> · <a href="https://payhip.com/u179633190168927059482" referrerpolicy="no-referrer">Shop directly on Payhip</a></footer>
+</body>
+</html>
