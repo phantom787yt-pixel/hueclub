@@ -1,0 +1,730 @@
+[
+  {
+    "sku": "A20",
+    "title": "Color It Backwards",
+    "price": 2.79,
+    "category": "coloring",
+    "url": "https://payhip.com/b/23MmS"
+  },
+  {
+    "sku": "A16",
+    "title": "Mood Maps: Pick the Feeling",
+    "price": 2.69,
+    "category": "coloring",
+    "url": "https://payhip.com/b/58Gvf"
+  },
+  {
+    "sku": "D22",
+    "title": "Palette Backup Check & Builder",
+    "price": 2.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/mjSg2"
+  },
+  {
+    "sku": "D20",
+    "title": "Project Recipe Comparison Board",
+    "price": 2.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/bojM8"
+  },
+  {
+    "sku": "D18",
+    "title": "Coloring Portfolio Contact Sheet",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/uCewg"
+  },
+  {
+    "sku": "D05",
+    "title": "Photo Palette Print Bridge",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/pqoAR"
+  },
+  {
+    "sku": "D09",
+    "title": "Timed Practice Session Kit",
+    "price": 2.15,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/XVSfO"
+  },
+  {
+    "sku": "D07",
+    "title": "Marker Accessibility Palette Builder",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/wPIiB"
+  },
+  {
+    "sku": "D04",
+    "title": "Digital-to-Paper Color Proof",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/GYc9w"
+  },
+  {
+    "sku": "P24",
+    "title": "Miniature Scene Value First",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/LCMm3"
+  },
+  {
+    "sku": "P23",
+    "title": "Fix the Overblend",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/o5C1m"
+  },
+  {
+    "sku": "P22",
+    "title": "Color Harmony Under a Palette Cap",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/ansFY"
+  },
+  {
+    "sku": "P20",
+    "title": "Feather Direction Study",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/VaA1j"
+  },
+  {
+    "sku": "D12",
+    "title": "Print Batch Queue",
+    "price": 3.19,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/CO4Py"
+  },
+  {
+    "sku": "D08",
+    "title": "Layer Order Planner",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/6hGvs"
+  },
+  {
+    "sku": "D03",
+    "title": "Recipe Card Batch Maker",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/kLoNf"
+  },
+  {
+    "sku": "D02",
+    "title": "Series Palette Continuity Board",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/dVPsg"
+  },
+  {
+    "sku": "A14",
+    "title": "A Palette for Two",
+    "price": 2.49,
+    "category": "coloring",
+    "url": "https://payhip.com/b/Mlacs"
+  },
+  {
+    "sku": "A04",
+    "title": "Leave It White: Protected Paper Scene Cards",
+    "price": 2.39,
+    "category": "coloring",
+    "url": "https://payhip.com/b/wdhfJ"
+  },
+  {
+    "sku": "O23",
+    "title": "Workshop Station Supply Planner",
+    "price": 3.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/PFbkN"
+  },
+  {
+    "sku": "O18",
+    "title": "Marker Spending Envelopes Workbook",
+    "price": 3.79,
+    "category": "organization",
+    "url": "https://payhip.com/b/eHOGm"
+  },
+  {
+    "sku": "A08",
+    "title": "Color Detective: Find the Pairs",
+    "price": 2.49,
+    "category": "coloring",
+    "url": "https://payhip.com/b/ki3Hl"
+  },
+  {
+    "sku": "A07",
+    "title": "A Quiet Street, Four Corners",
+    "price": 2.69,
+    "category": "coloring",
+    "url": "https://payhip.com/b/7Etk8"
+  },
+  {
+    "sku": "O24",
+    "title": "Collection Handoff Binder",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/pcnbA"
+  },
+  {
+    "sku": "O16",
+    "title": "Receipt & Warranty Organizer",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/7Viuc"
+  },
+  {
+    "sku": "P19",
+    "title": "Food Texture: Glaze, Crumb, Frosting",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/kbl9d"
+  },
+  {
+    "sku": "P18",
+    "title": "Red, Orange, and Yellow Heat Map",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/o2F8x"
+  },
+  {
+    "sku": "P15",
+    "title": "Weathered Wood Study",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/nM154"
+  },
+  {
+    "sku": "P10",
+    "title": "Color Distance Landscapes",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/T6Utj"
+  },
+  {
+    "sku": "C05",
+    "title": "Blend Lab 01",
+    "price": 5.99,
+    "category": "practice",
+    "url": "https://payhip.com/b/FmT0o"
+  },
+  {
+    "sku": "D19",
+    "title": "Marker Study Reference Frame Kit",
+    "price": 2.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/b83u1"
+  },
+  {
+    "sku": "D13",
+    "title": "Craft-Fair Sample Recipe Display",
+    "price": 2.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/8MRXD"
+  },
+  {
+    "sku": "D06",
+    "title": "Portable Palette Standard Pack",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/eNlH9"
+  },
+  {
+    "sku": "A15",
+    "title": "Micro Habitats Field Notes",
+    "price": 2.69,
+    "category": "coloring",
+    "url": "https://payhip.com/b/mB5Qh"
+  },
+  {
+    "sku": "A09",
+    "title": "Garden Through the Seasons",
+    "price": 2.49,
+    "category": "coloring",
+    "url": "https://payhip.com/b/4v7QM"
+  },
+  {
+    "sku": "A05",
+    "title": "Five Tiny Interiors",
+    "price": 2.39,
+    "category": "coloring",
+    "url": "https://payhip.com/b/urCWs"
+  },
+  {
+    "sku": "O19",
+    "title": "Parallel Project Supply Reservations",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/oXVD5"
+  },
+  {
+    "sku": "O14",
+    "title": "Declutter & Trade Planner",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/ojyaV"
+  },
+  {
+    "sku": "O10",
+    "title": "Readable Cap & Bin Labels",
+    "price": 1.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/v3jB1"
+  },
+  {
+    "sku": "P16",
+    "title": "Cloud Edges by Time of Day",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/duF7e"
+  },
+  {
+    "sku": "P06",
+    "title": "Metal Finish Face-Off",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/cmtC6"
+  },
+  {
+    "sku": "P03",
+    "title": "Skin Undertone Comparison Lab",
+    "price": 2.39,
+    "category": "practice",
+    "url": "https://payhip.com/b/gb48P"
+  },
+  {
+    "sku": "D21",
+    "title": "20-Minute Marker Sub Lesson Kit",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/n6xKT"
+  },
+  {
+    "sku": "D16",
+    "title": "Marker Gift Fit Checklist",
+    "price": 2.19,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/Zna0C"
+  },
+  {
+    "sku": "D15",
+    "title": "Marker Lesson Feedback Cards",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/Nib19"
+  },
+  {
+    "sku": "A21",
+    "title": "Sketchbook Space Fillers",
+    "price": 2.39,
+    "category": "coloring",
+    "url": "https://payhip.com/b/Qcl9s"
+  },
+  {
+    "sku": "A13",
+    "title": "Fill the Margin",
+    "price": 2.15,
+    "category": "coloring",
+    "url": "https://payhip.com/b/MDcrR"
+  },
+  {
+    "sku": "O09",
+    "title": "Searchable Swatch Photo Archive",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/XC1jf"
+  },
+  {
+    "sku": "P13",
+    "title": "Hair Highlight Ribbon Mapping",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/SUcfb"
+  },
+  {
+    "sku": "A12",
+    "title": "Colorable Tabletop Place Cards",
+    "price": 2.39,
+    "category": "coloring",
+    "url": "https://payhip.com/b/dVCjX"
+  },
+  {
+    "sku": "O21",
+    "title": "Collection Move Record",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/zLfSw"
+  },
+  {
+    "sku": "O11",
+    "title": "Marker Condition & Service Log",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/BVhHU"
+  },
+  {
+    "sku": "P11",
+    "title": "Night Neon Spill",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/RDedp"
+  },
+  {
+    "sku": "P04",
+    "title": "Black Fabric Under Colored Light",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/EoyGZ"
+  },
+  {
+    "sku": "O22",
+    "title": "Demand-Based Collection Gap Ledger",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/9mLpP"
+  },
+  {
+    "sku": "O17",
+    "title": "Lot & Replacement Trace Log",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/ewY8M"
+  },
+  {
+    "sku": "D17",
+    "title": "Stencil Alignment and Registration Planner",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/TQ4KO"
+  },
+  {
+    "sku": "D14",
+    "title": "Coloring Club Challenge Host Kit",
+    "price": 3.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/NDPLR"
+  },
+  {
+    "sku": "D11",
+    "title": "Line-Art Attribution Tracker",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/0BFYP"
+  },
+  {
+    "sku": "A17",
+    "title": "Pocket Postcards to Color",
+    "price": 2.39,
+    "category": "coloring",
+    "url": "https://payhip.com/b/e6sGp"
+  },
+  {
+    "sku": "A02",
+    "title": "One Marker, Three Values",
+    "price": 2.39,
+    "category": "practice",
+    "url": "https://payhip.com/b/dkXjt"
+  },
+  {
+    "sku": "O15",
+    "title": "Try-First Marker Trial Planner",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/eH5CZ"
+  },
+  {
+    "sku": "O03",
+    "title": "Travel Capsule Builder",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/apBFH"
+  },
+  {
+    "sku": "P14",
+    "title": "Brick, Plaster, and Concrete",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/KiLzB"
+  },
+  {
+    "sku": "P08",
+    "title": "Clear Water Reflections",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/P4bMH"
+  },
+  {
+    "sku": "P02",
+    "title": "Two-Light Color Temperature",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/Sso7v"
+  },
+  {
+    "sku": "A18",
+    "title": "Geometric Patchwork Sampler",
+    "price": 2.15,
+    "category": "coloring",
+    "url": "https://payhip.com/b/zmyYG"
+  },
+  {
+    "sku": "O06",
+    "title": "Duplicate Purchase Screen",
+    "price": 1.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/sbEyC"
+  },
+  {
+    "sku": "O08",
+    "title": "Paper Offcut Test Archive",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/H2YeX"
+  },
+  {
+    "sku": "O07",
+    "title": "Marker Code Migration Ledger",
+    "price": 2.15,
+    "category": "organization",
+    "url": "https://payhip.com/b/APTB7"
+  },
+  {
+    "sku": "D23",
+    "title": "Thumbnail Layout Maker",
+    "price": 2.49,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/Qt1TG"
+  },
+  {
+    "sku": "D01",
+    "title": "Print Trial Cost Log",
+    "price": 1.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/J7YTh"
+  },
+  {
+    "sku": "A24",
+    "title": "Color Route",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/S9QOa"
+  },
+  {
+    "sku": "A10",
+    "title": "Market Bag Color Stories",
+    "price": 2.15,
+    "category": "coloring",
+    "url": "https://payhip.com/b/7ghtU"
+  },
+  {
+    "sku": "O13",
+    "title": "Marker Lending Desk",
+    "price": 1.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/nVjyr"
+  },
+  {
+    "sku": "O04",
+    "title": "Use-Up & Replace Planner",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/enEDQ"
+  },
+  {
+    "sku": "A06",
+    "title": "Texture Tiles: Six Surfaces",
+    "price": 0.93,
+    "category": "practice",
+    "url": "https://payhip.com/b/7UhHw"
+  },
+  {
+    "sku": "P21",
+    "title": "Stone and Gem Facets",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/NXZzO"
+  },
+  {
+    "sku": "P09",
+    "title": "Ambient Occlusion Mini Drills",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/FaNlA"
+  },
+  {
+    "sku": "P07",
+    "title": "Glass Thickness and Tint",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/BO649"
+  },
+  {
+    "sku": "O02",
+    "title": "Studio Drawer Locator",
+    "price": 1.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/SuBij"
+  },
+  {
+    "sku": "O05",
+    "title": "Open Stock or Set?",
+    "price": 2.49,
+    "category": "organization",
+    "url": "https://payhip.com/b/Fmn2A"
+  },
+  {
+    "sku": "P12",
+    "title": "Backlit Leaf Study",
+    "price": 2.39,
+    "category": "practice",
+    "url": "https://payhip.com/b/Mh9so"
+  },
+  {
+    "sku": "P05",
+    "title": "White Objects Without Gray Mud",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/clizU"
+  },
+  {
+    "sku": "O12",
+    "title": "Incoming Marker Delivery Check",
+    "price": 1.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/CnpLR"
+  },
+  {
+    "sku": "A23",
+    "title": "Finish the Negative Space",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/IV2Co"
+  },
+  {
+    "sku": "A19",
+    "title": "The Accent Color Challenge",
+    "price": 2.39,
+    "category": "practice",
+    "url": "https://payhip.com/b/QHLMX"
+  },
+  {
+    "sku": "A22",
+    "title": "Three Planes: Foreground to Distance",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/wm8W7"
+  },
+  {
+    "sku": "A03",
+    "title": "Cozy Windows: Day to Night",
+    "price": 2.15,
+    "category": "coloring",
+    "url": "https://payhip.com/b/ljfP7"
+  },
+  {
+    "sku": "O20",
+    "title": "Mixed-Brand Marker Inventory",
+    "price": 3.79,
+    "category": "organization",
+    "url": "https://payhip.com/b/twQou"
+  },
+  {
+    "sku": "D10",
+    "title": "Finish Check for Marker Art",
+    "price": 1.99,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/xrcWR"
+  },
+  {
+    "sku": "D24",
+    "title": "Home Print Calibration",
+    "price": 0.0,
+    "category": "digital-tools",
+    "url": "https://payhip.com/b/nuo6s"
+  },
+  {
+    "sku": "A01",
+    "title": "15-Minute Coloring Desk",
+    "price": 3.59,
+    "category": "coloring",
+    "url": "https://payhip.com/b/t9fSI"
+  },
+  {
+    "sku": "B04",
+    "title": "Studio Upgrade Duo",
+    "price": 8.99,
+    "category": "bundles",
+    "url": "https://payhip.com/b/TslCx"
+  },
+  {
+    "sku": "B02",
+    "title": "Collection Reset",
+    "price": 4.69,
+    "category": "bundles",
+    "url": "https://payhip.com/b/8aHwk"
+  },
+  {
+    "sku": "B01",
+    "title": "Swatch & Substitute Kit",
+    "price": 3.19,
+    "category": "bundles",
+    "url": "https://payhip.com/b/9fcW5"
+  },
+  {
+    "sku": "A11",
+    "title": "Bold Botanicals",
+    "price": 1.29,
+    "category": "coloring",
+    "url": "https://payhip.com/b/BzdMe"
+  },
+  {
+    "sku": "O01",
+    "title": "Collection Audit & Consolidation Kit",
+    "price": 4.79,
+    "category": "organization",
+    "url": "https://payhip.com/b/csPkm"
+  },
+  {
+    "sku": "P01",
+    "title": "One Lamp, Three Surfaces",
+    "price": 6.65,
+    "category": "practice",
+    "url": "https://payhip.com/b/kWn4O"
+  },
+  {
+    "sku": "P17",
+    "title": "Deep Color Without Streaks",
+    "price": 2.15,
+    "category": "practice",
+    "url": "https://payhip.com/b/9unNY"
+  },
+  {
+    "sku": "C03",
+    "title": "Palette Card Collection",
+    "price": 1.25,
+    "category": "organization",
+    "url": "https://payhip.com/b/q5IGa"
+  },
+  {
+    "sku": "C02",
+    "title": "Marker Swatch Library",
+    "price": 1.14,
+    "category": "organization",
+    "url": "https://payhip.com/b/I4Rwx"
+  },
+  {
+    "sku": "C04",
+    "title": "Marker Mix Lab",
+    "price": 2.88,
+    "category": "practice",
+    "url": "https://payhip.com/b/x9g4e"
+  },
+  {
+    "sku": "B00",
+    "title": "Complete Marker Studio",
+    "price": 2.49,
+    "category": "bundles",
+    "url": "https://payhip.com/b/XJUkn"
+  }
+]

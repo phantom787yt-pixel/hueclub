@@ -1,4 +1,7 @@
 import unittest
+from tempfile import TemporaryDirectory
+import json
+from hueclub.catalog_build import catalog_data, configure_catalog
 from pathlib import Path
 from build import configure_homepage
 from test_analytics_readiness import DisabledBrowserAnalyticsTests  # Include the privacy gate in the existing CI command.
@@ -24,4 +27,33 @@ class ConfigurationTests(unittest.TestCase):
     def test_reject_html_in_token(self):
         with self.assertRaises(ValueError):
             configure_homepage(PAGE,{'GOOGLE_SITE_VERIFICATION':'"><script>'})
+class CatalogTests(unittest.TestCase):
+    def test_seed_and_escape(self):
+        rows = catalog_data(Path('hueclub/catalog-data.json'))
+        self.assertGreaterEqual(len(rows),104)
+        template = Path('hueclub/site/catalog.html').read_text()
+        html = configure_catalog(template,rows)
+        self.assertEqual(html.count('class="card" data-sku='),len(rows))
+        self.assertEqual(html.count('referrerpolicy="no-referrer"'),len(rows)+1)
+        self.assertNotIn('CATALOG_PRODUCTS',html)
+        html = configure_catalog(template,[dict(rows[0], title='<b>Scarf & dots</b>')])
+        self.assertIn('&lt;b&gt;Scarf &amp; dots&lt;/b&gt;',html)
+
+    def test_catalog_rejects_private_unexpected_and_unsafe(self):
+        valid = {'sku':'Z01','title':'Title','price':1.25,'category':'coloring','url':'https://payhip.com/b/sample'}
+        bad = [
+            [valid,valid], [valid,dict(valid,sku='Z02')],
+            [dict(valid,url='https://payhip.com.evil.invalid/b/x')],
+            [dict(valid,url='https://payhip.com/b/x?token=private')],
+            [dict(valid,category='private')], [dict(valid,price='1.25')],
+            [dict(valid,price=1.255)], [dict(valid,price=-1)],
+            [dict(valid, internal_notes='private')],
+        ]
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/'data.json'
+            for rows in bad:
+                with self.subTest(rows=rows), self.assertRaises(ValueError):
+                    path.write_text(json.dumps(rows))
+                    catalog_data(path)
+
 if __name__=='__main__': unittest.main()

@@ -5,10 +5,11 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 import xml.etree.ElementTree as ET
+from hueclub.catalog_build import catalog_data, configure_catalog
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'hueclub'/'site'
-PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html','free-alcohol-marker-starter-kit.html')
-ASSETS=('app.js','colors.js','studio.css')
+PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html','free-alcohol-marker-starter-kit.html','catalog.html')
+ASSETS=('app.js','colors.js','studio.css','catalog.js')
 class Page(HTMLParser):
     def __init__(self): super().__init__(); self.h1=0;self.title=0;self.desc=0;self.links=[]
     def handle_starttag(self,tag,attrs):
@@ -63,6 +64,7 @@ def enforce_no_browser_analytics(env):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--origin',default=os.getenv('SITE_ORIGIN') or os.getenv('RENDER_EXTERNAL_URL'));ap.add_argument('--check',action='store_true');a=ap.parse_args()
     enforce_no_browser_analytics(os.environ)
+    rows=catalog_data(ROOT/'hueclub'/'catalog-data.json')
     validate(SRC)
     if a.check: print(f'Validated {len(PAGES)} source pages');return
     if not a.origin:ap.error('Supply --origin or SITE_ORIGIN/RENDER_EXTERNAL_URL')
@@ -78,6 +80,7 @@ def main():
             page=re.sub(r'<link rel="canonical"[^>]*>','',page);tag=f'<link rel="canonical" href="{canonical}">'
             page=page.replace('</head>',tag+'</head>',1) if '</head>' in page else page.replace('<title>',tag+'<title>',1)
             if name=='index.html': page=configure_homepage(page,os.environ)
+            if name=='catalog.html': page=configure_catalog(page,rows)
             f.write_text(page)
             ET.SubElement(ET.SubElement(xml,'{'+ns+'}url'),'{'+ns+'}loc').text=canonical
         ET.ElementTree(xml).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
@@ -87,5 +90,5 @@ def main():
         target=ROOT/'public'
         if target.exists():shutil.rmtree(target)
         shutil.move(str(out),str(target))
-    print(f'Built {len(PAGES)} pages, 2 scripts, 1 stylesheet, sitemap and robots.txt. Public files only.')
+    print(f'Built {len(PAGES)} pages, 3 scripts, 1 stylesheet, sitemap and robots.txt. Public files only.')
 if __name__=='__main__':main()
