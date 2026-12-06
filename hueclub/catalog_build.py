@@ -51,11 +51,13 @@ def configure_catalog(page, rows):
     for row in rows:
         sku, title, price, category, url = (row[key] for key in ('sku', 'title', 'price', 'category', 'url'))
         cost = f'${price:.2f}' if price else 'Free'
+        label = escape(title)
         cards.append(
             f'<li class="card" data-sku="{sku}" data-category="{category}" data-price="{price:.2f}">'
             f'<p class="category">{CATEGORIES[category]}</p>'
-            f'<h2><a href="{url}" referrerpolicy="no-referrer">{escape(title)}</a></h2>'
-            f'<p class="price">{cost}</p></li>'
+            f'<h2>{label}</h2><p class="price">{cost}</p>'
+            f'<a class="product-cta" href="{url}" aria-label="View on Payhip: {label}" '
+            f'referrerpolicy="no-referrer">View on Payhip <span aria-hidden="true">→</span></a></li>'
         )
     for marker, contents in (
         ('CATALOG_CATEGORIES', options), ('CATALOG_PRODUCTS', '\n'.join(cards)),

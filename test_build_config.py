@@ -30,7 +30,7 @@ class ConfigurationTests(unittest.TestCase):
 class CatalogTests(unittest.TestCase):
     def test_seed_and_escape(self):
         rows = catalog_data(Path('hueclub/catalog-data.json'))
-        self.assertGreaterEqual(len(rows),104)
+        self.assertGreaterEqual(len(rows),106)
         template = Path('hueclub/site/catalog.html').read_text()
         html = configure_catalog(template,rows)
         self.assertEqual(html.count('class="card" data-sku='),len(rows))

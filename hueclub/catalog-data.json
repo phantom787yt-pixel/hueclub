@@ -1,5 +1,19 @@
 [
   {
+    "sku": "S01",
+    "title": "Alcohol Marker Edge Control Workbook",
+    "price": 3.49,
+    "category": "practice",
+    "url": "https://payhip.com/b/qYgsh"
+  },
+  {
+    "sku": "S02",
+    "title": "Print-to-Finish Marker Project Planner",
+    "price": 2.99,
+    "category": "organization",
+    "url": "https://payhip.com/b/9U1S6"
+  },
+  {
     "sku": "A20",
     "title": "Color It Backwards",
     "price": 2.79,

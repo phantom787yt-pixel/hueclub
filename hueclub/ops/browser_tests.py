@@ -221,8 +221,8 @@ class StudioTests(unittest.TestCase):
         expect(p).to_have_url(BASE+'/catalog.html')
         cards=p.locator('#catalog-items .card')
         total=cards.count()
-        self.assertGreaterEqual(total,104)
-        urls=cards.locator('h2 a').evaluate_all('(links) => links.map(a => a.getAttribute("href"))')
+        self.assertGreaterEqual(total,106)
+        urls=cards.locator('.product-cta').evaluate_all('(links) => links.map(a => a.getAttribute("href"))')
         self.assertEqual(len(urls),len(set(urls)))
         self.assertTrue(all(re.fullmatch(r'https://payhip\.com/b/[a-zA-Z0-9_-]+',url) for url in urls))
         category=p.get_by_label('Category')
@@ -253,6 +253,33 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(titles,expected)
         p.set_viewport_size({'width':320,'height':800})
         self.assertTrue(p.evaluate('document.documentElement.scrollWidth === 320'))
+        header=p.get_by_role('banner')
+        mobile_nav=header.get_by_role('navigation',name='HueClub')
+        expect(mobile_nav.get_by_role('link')).to_have_count(3)
+        expect(mobile_nav.get_by_role('link',name='Shop')).to_have_attribute('aria-current','page')
+        expect(header.locator('.brand, img, svg')).to_have_count(0)
+        expect(p.get_by_role('heading',level=1)).to_have_count(1)
+        for link in mobile_nav.get_by_role('link').all():
+            self.assertGreaterEqual(link.bounding_box()['height'],52)
+        group=p.locator('#catalog-controls')
+        full_width=group.bounding_box()['width']
+        for target in (query, category, sort, p.get_by_role('button',name='Clear filters')):
+            with self.subTest(target=target):
+                bounds=target.bounding_box()
+                self.assertGreaterEqual(bounds['height'],52)
+                self.assertAlmostEqual(bounds['width'],full_width,delta=1)
+        first_card=visible.first
+        cta=first_card.get_by_role('link',name=re.compile(r'^View on Payhip: .+'))
+        self.assertGreaterEqual(cta.bounding_box()['height'],52)
+        self.assertGreaterEqual(cta.bounding_box()['width'],first_card.bounding_box()['width']-40)
+        sort.focus()
+        p.keyboard.press('Tab')
+        p.keyboard.press('Tab')
+        expect(cta).to_be_focused()
+        self.assertTrue(cta.evaluate("(link) => getComputedStyle(link).outlineWidth === '3px'"))
+        p.set_viewport_size({'width':1280,'height':900})
+        self.assertGreaterEqual(cta.bounding_box()['height'],48)
+        self.assertGreaterEqual(query.bounding_box()['height'],48)
         self.assertTrue(all(u.startswith(BASE+'/') for u in requests))
 
     def test_catalog_has_full_non_script_baseline(self):
@@ -260,7 +287,7 @@ class StudioTests(unittest.TestCase):
         try:
             p=context.new_page()
             p.goto(BASE+'/catalog.html',wait_until='domcontentloaded')
-            self.assertGreaterEqual(p.locator('#catalog-items h2 a').count(),104)
+            self.assertGreaterEqual(p.locator('#catalog-items .product-cta').count(),106)
             expect(p.locator('#catalog-controls')).to_be_hidden()
             expect(p.locator('noscript p')).to_be_visible()
             expect(p.locator('link[rel=canonical]')).to_have_attribute('href',re.compile(r'^https://[^/]+/catalog\.html$'))
