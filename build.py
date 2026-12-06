@@ -52,6 +52,80 @@ def configure_homepage(page, env):
         page=page.replace(marker,button,1)
     return page
 
+
+def configure_analytics(page, name, env):
+    """Optional, consent-gated GA4 on public editorial pages only."""
+    import json
+    measurement_id=env.get('HUECLUB_GA4_MEASUREMENT_ID','').strip()
+    if not measurement_id:
+        return page
+    if not re.fullmatch(r'G-[A-Z0-9]{6,20}',measurement_id):
+        raise ValueError('Invalid public GA4 measurement ID')
+    # The studio, swatch workspace and journal can contain private local data.
+    allowed=('guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','free-alcohol-marker-starter-kit.html','privacy.html')
+    if name not in allowed:
+        return page
+    if name=='privacy.html':
+        old='This preview has no customer account, integrated analytics or checkout. If those features are introduced, this notice will need to be updated to reflect the actual services and data practices.'
+        new='This preview has no customer account or integrated checkout. Optional Google Analytics on public resource pages measures page visits after you choose Allow analytics. Google may receive device, network and page information and set cookies. Analytics is not enabled on the coloring studio, swatch workspace or journal. Use the controls below to withdraw consent for future collection. Withdrawing consent does not remove existing cookies or erase previously collected data.'
+        if old not in page:
+            raise ValueError('Review privacy notice before enabling analytics')
+        page=page.replace(old,new,1)
+    controls=r'''<section aria-label="Optional website analytics" style="max-width:920px;margin:16px auto;padding:12px 24px">
+    <p>Optional analytics help improve our public coloring resources. <a href="privacy.html">Privacy information</a>.</p>
+    <button type="button" id="hc-analytics-allow">Allow analytics</button>
+    <button type="button" id="hc-analytics-decline">Decline analytics</button>
+    <span id="hc-analytics-status" role="status"></span>
+    </section>
+    <script>
+    (function(){
+      var id=__MEASUREMENT_ID__, key='hc-analytics-consent-v1', started=false;
+      var status=document.getElementById('hc-analytics-status');
+      function read(){try{return localStorage.getItem(key);}catch(e){return null;}}
+      function save(value){try{localStorage.setItem(key,value);return true;}catch(e){return false;}}
+      function stop(){
+        window['ga-disable-'+id]=true;
+        status.textContent=' Analytics declined.';
+      }
+      function start(){
+        if(started){
+          // Tag was already shut off in this tab; use a fresh document for the new decision.
+          if(window['ga-disable-'+id]&&read()==='yes')location.reload();
+          return;
+        }
+        started=true;
+        window['ga-disable-'+id]=false;
+        window.dataLayer=window.dataLayer||[];
+        function gtag(){window.dataLayer.push(arguments);}
+        gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+        gtag('js',new Date());
+        gtag('config',id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+location.pathname,page_referrer:''});
+        gtag('event','page_view',{page_location:location.origin+location.pathname,page_referrer:'',page_title:document.title});
+        var s=document.createElement('script');s.async=true;
+        s.src='https://www.googletagmanager.com/gtag/js?id='+encodeURIComponent(id);
+        document.head.appendChild(s);
+        status.textContent=' Analytics allowed.';
+      }
+      document.getElementById('hc-analytics-allow').addEventListener('click',function(){save('yes');start();});
+      document.getElementById('hc-analytics-decline').addEventListener('click',function(){
+        var saved=save('no');stop();
+        if(started&&saved)location.reload();
+      });
+      window.addEventListener('storage',function(event){
+        if((event.key===key||event.key===null)&&read()!=='yes')stop();
+      });
+      window.addEventListener('pageshow',function(event){
+        if(event.persisted&&read()!=='yes')stop();
+      });
+      if(read()==='yes')start();
+      else if(read()==='no')stop();
+      else status.textContent=' Analytics disabled.';
+    })();
+    </script>'''
+    controls=controls.replace('__MEASUREMENT_ID__',json.dumps(measurement_id))
+    if '</body>' not in page: raise ValueError('Missing closing body tag')
+    return page.replace('</body>',controls+'</body>',1)
+
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--origin',default=os.getenv('SITE_ORIGIN') or os.getenv('RENDER_EXTERNAL_URL'));ap.add_argument('--check',action='store_true');a=ap.parse_args()
     validate(SRC)
@@ -69,6 +143,7 @@ def main():
             page=re.sub(r'<link rel="canonical"[^>]*>','',page);tag=f'<link rel="canonical" href="{canonical}">'
             page=page.replace('</head>',tag+'</head>',1) if '</head>' in page else page.replace('<title>',tag+'<title>',1)
             if name=='index.html': page=configure_homepage(page,os.environ)
+            page=configure_analytics(page,name,os.environ)
             f.write_text(page)
             ET.SubElement(ET.SubElement(xml,'{'+ns+'}url'),'{'+ns+'}loc').text=canonical
         ET.ElementTree(xml).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
