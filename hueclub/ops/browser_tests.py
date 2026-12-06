@@ -4,6 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 BASE=os.environ.get('HUECLUB_TEST_ORIGIN','http://127.0.0.1:8080').rstrip('/')
+DIGITAL_CATALOG='https://payhip.com/u179633190168927059482'
 def png_fixture():
     def chunk(kind, data):
         return struct.pack('!I',len(data))+kind+data+struct.pack('!I',zlib.crc32(kind+data)&0xffffffff)
@@ -187,8 +188,29 @@ class StudioTests(unittest.TestCase):
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
+            if href==DIGITAL_CATALOG:
+                continue
             if href.startswith('https://'):
                 self.assertRegex(href,r'^https://(?:payhip\.com/b/[A-Za-z0-9_-]+/?|(?:www\.)?etsy\.com/listing/[0-9]+(?:/[A-Za-z0-9_-]+)?/?)$')
             else:
                 self.assertIn(href,('swatch.html','free-alcohol-marker-starter-kit.html'))
+    def test_catalog_links_and_free_actions(self):
+        p=self.page
+        paths=(
+            ('/', 'Try the free starter kit first', 'free-alcohol-marker-starter-kit.html'),
+            ('/guides.html', 'Free alcohol marker starter kit', 'free-alcohol-marker-starter-kit.html'),
+            ('/free-alcohol-marker-starter-kit.html', 'Save a project for free', 'coloring-project-journal.html'),
+        )
+        for route,free_label,free_href in paths:
+            with self.subTest(route=route):
+                p.goto(BASE+route,wait_until='domcontentloaded')
+                catalog=p.get_by_role('link',name='Browse all digital products',exact=True)
+                expect(catalog).to_have_count(1)
+                expect(catalog).to_be_visible()
+                expect(catalog).to_have_attribute('href',DIGITAL_CATALOG)
+                expect(catalog).to_have_attribute('referrerpolicy','no-referrer')
+                expect(p.get_by_role('link',name=free_label,exact=True)).to_have_attribute('href',free_href)
+        expect(p.get_by_role('button',name='Print / save all 3 pages')).to_be_visible()
+        p.emulate_media(media='print')
+        expect(catalog).to_be_hidden()
 if __name__=='__main__': unittest.main(verbosity=2)
