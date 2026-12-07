@@ -293,5 +293,24 @@ class StudioTests(unittest.TestCase):
             expect(p.locator('link[rel=canonical]')).to_have_attribute('href',re.compile(r'^https://[^/]+/catalog\.html$'))
         finally:
             context.close()
+    def test_catalog_search_suggestions_find_products(self):
+        p=self.page
+        p.goto(BASE+'/catalog.html',wait_until='domcontentloaded')
+        query=p.locator('#catalog-query')
+        suggestions=[w for w in re.findall(r'[a-z]+',query.get_attribute('placeholder').lower()) if w not in ('try','or')]
+        self.assertGreaterEqual(len(suggestions),2)
+        def visible(): return p.locator('#catalog-items .card:visible h2').all_text_contents()
+        for term in suggestions:
+            with self.subTest(term=term):
+                query.fill(term)
+                self.assertTrue(visible(),f'suggested search "{term}" returned no products')
+                expect(p.locator('#catalog-empty')).to_be_hidden()
+        query.fill('swatch'); exact=visible()
+        query.fill('swatches'); self.assertEqual(sorted(visible()),sorted(exact))
+        query.fill('blend'); exact=visible()
+        query.fill('blending'); self.assertTrue(set(exact)<=set(visible()))
+        query.fill('zzzz')
+        expect(p.locator('#catalog-empty')).to_be_visible()
+        self.assertEqual(visible(),[])
 
 if __name__=='__main__': unittest.main(verbosity=2)
