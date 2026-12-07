@@ -10,6 +10,14 @@
   const empty = document.getElementById('catalog-empty');
   const collator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
   const normalize = value => value.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  // Fallback word forms so "swatches" finds "Swatch" and "blending" finds "Blend".
+  // The typed term is still tried as-is, so results only ever grow.
+  const wordForms = term => {
+    const stem = /(?:ch|sh|ss|x|z)es$/.test(term) ? term.slice(0, -2)
+      : /ing$/.test(term) ? term.slice(0, -3)
+      : /[^s]s$/.test(term) ? term.slice(0, -1) : '';
+    return stem.length >= 4 ? [term, stem] : [term];
+  };
   const entries = Array.from(list.children).map((element, index) => {
     const title = element.querySelector('h2').textContent.trim();
     const words = normalize([title, element.querySelector('.category').textContent, element.dataset.sku].join(' '));
@@ -25,7 +33,7 @@
     const fragment = document.createDocumentFragment();
     let visible = 0;
     for (const entry of ordered) {
-      const show = (!selected || entry.category === selected) && terms.every(term => entry.words.includes(term));
+      const show = (!selected || entry.category === selected) && terms.every(term => wordForms(term).some(form => entry.words.includes(form)));
       entry.element.hidden = !show;
       visible += Number(show);
       fragment.append(entry.element);
