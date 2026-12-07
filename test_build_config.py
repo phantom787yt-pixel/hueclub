@@ -3,7 +3,7 @@ from tempfile import TemporaryDirectory
 import json
 from hueclub.catalog_build import catalog_data, configure_catalog
 from pathlib import Path
-from build import configure_homepage
+from build import configure_homepage, configure_share_preview, SHARE_IMAGE
 from test_analytics_readiness import DisabledBrowserAnalyticsTests  # Include the privacy gate in the existing CI command.
 
 PAGE=Path('hueclub/site/index.html').read_text()
@@ -27,6 +27,15 @@ class ConfigurationTests(unittest.TestCase):
     def test_reject_html_in_token(self):
         with self.assertRaises(ValueError):
             configure_homepage(PAGE,{'GOOGLE_SITE_VERIFICATION':'"><script>'})
+    def test_share_preview_builds_absolute_first_party_urls(self):
+        html=configure_share_preview(PAGE,'https://preview.hueclub.invalid')
+        image=f'https://preview.hueclub.invalid/{SHARE_IMAGE}'
+        self.assertEqual(html.count(f'property="og:image" content="{image}"'),1)
+        self.assertIn('property="og:url" content="https://preview.hueclub.invalid/"',html)
+        self.assertIn('name="twitter:card" content="summary_large_image"',html)
+        self.assertIn(f'name="twitter:image" content="{image}"',html)
+        self.assertIn('property="og:image:alt"',html)
+        self.assertTrue(Path('hueclub/site',SHARE_IMAGE).is_file())
 class CatalogTests(unittest.TestCase):
     def test_seed_and_escape(self):
         rows = catalog_data(Path('hueclub/catalog-data.json'))

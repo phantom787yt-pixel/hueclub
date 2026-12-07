@@ -9,7 +9,9 @@ from hueclub.catalog_build import catalog_data, configure_catalog
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'hueclub'/'site'
 PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html','free-alcohol-marker-starter-kit.html','catalog.html')
+SHARE_IMAGE='hueclub-share-v1.jpg'
 ASSETS=('app.js','colors.js','studio.css','catalog.js')
+PUBLIC_FILES=PAGES+ASSETS+(SHARE_IMAGE,)
 class Page(HTMLParser):
     def __init__(self): super().__init__(); self.h1=0;self.title=0;self.desc=0;self.links=[]
     def handle_starttag(self,tag,attrs):
@@ -26,6 +28,24 @@ def validate(folder):
             if u.scheme or u.netloc or not u.path:continue
             path=(folder/unquote(u.path.lstrip('/'))).resolve()
             if not path.is_relative_to(folder.resolve()) or not path.is_file():raise ValueError(f'{name}: broken/unsafe link {link}')
+
+def configure_share_preview(page, base):
+    """Expose a public, first-party image to link preview crawlers."""
+    from html import escape
+    title='HueClub | Free Alcohol Marker Studio'
+    description='Build color palettes, match the markers you own, and print your own swatch charts.'
+    image=f'{base}/{SHARE_IMAGE}'
+    alt='HueClub: Color with confidence. A swatch chart and two markers in soft coral, green and lavender.'
+    og={
+        'type':'website','site_name':'HueClub','url':f'{base}/',
+        'title':title,'description':description,'image':image,
+        'image:type':'image/jpeg','image:width':'1200','image:height':'630','image:alt':alt,
+    }
+    card={'card':'summary_large_image','title':title,'description':description,'image':image,'image:alt':alt}
+    tags=[f'<meta property="og:{k}" content="{escape(v,quote=True)}">' for k,v in og.items()]
+    tags.extend(f'<meta name="twitter:{k}" content="{escape(v,quote=True)}">' for k,v in card.items())
+    return page.replace('</head>', '\n'+'\n'.join(tags)+'\n</head>', 1)
+
 
 def configure_homepage(page, env):
     """Public verification tokens and explicitly enabled product URLs only."""
@@ -74,21 +94,21 @@ def main():
     ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns);xml=ET.Element('{'+ns+'}urlset')
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         out=Path(tmp)/'public';out.mkdir()
-        for name in PAGES+ASSETS:shutil.copyfile(SRC/name,out/name)
+        for name in PUBLIC_FILES:shutil.copyfile(SRC/name,out/name)
         for name in PAGES:
             f=out/name;page=f.read_text();canonical=base+'/'+('' if name=='index.html' else name)
             page=re.sub(r'<link rel="canonical"[^>]*>','',page);tag=f'<link rel="canonical" href="{canonical}">'
             page=page.replace('</head>',tag+'</head>',1) if '</head>' in page else page.replace('<title>',tag+'<title>',1)
-            if name=='index.html': page=configure_homepage(page,os.environ)
+            if name=='index.html': page=configure_share_preview(configure_homepage(page,os.environ),base)
             if name=='catalog.html': page=configure_catalog(page,rows)
             f.write_text(page)
             ET.SubElement(ET.SubElement(xml,'{'+ns+'}url'),'{'+ns+'}loc').text=canonical
         ET.ElementTree(xml).write(out/'sitemap.xml',encoding='utf-8',xml_declaration=True)
         (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n')
         validate(out)
-        assert set(p.name for p in out.iterdir())==set(PAGES+ASSETS+('sitemap.xml','robots.txt'))
+        assert set(p.name for p in out.iterdir())==set(PUBLIC_FILES+('sitemap.xml','robots.txt'))
         target=ROOT/'public'
         if target.exists():shutil.rmtree(target)
         shutil.move(str(out),str(target))
-    print(f'Built {len(PAGES)} pages, 3 scripts, 1 stylesheet, sitemap and robots.txt. Public files only.')
+    print(f'Built {len(PAGES)} pages, 3 scripts, 1 stylesheet, 1 share image, sitemap and robots.txt. Public files only.')
 if __name__=='__main__':main()
