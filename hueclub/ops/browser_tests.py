@@ -186,6 +186,47 @@ class StudioTests(unittest.TestCase):
         expect(p.locator('#grid .cell small').first).to_have_text('Code: ______')
         p.locator('#count').select_option('48')
         expect(p.locator('#grid .cell')).to_have_count(48)
+    def test_swatch_conversion_offer_preserves_free_chart(self):
+        p=self.page
+        requests=[]
+        p.on('request',lambda request: requests.append(request.url))
+        for width in (320,375,768,1440):
+            with self.subTest(width=width):
+                p.set_viewport_size({'width':width,'height':812})
+                response=p.goto(BASE+'/swatch.html',wait_until='domcontentloaded')
+                self.assertEqual(response.status,200)
+                self.assertTrue(p.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'))
+                expect(p.locator('#grid .cell')).to_have_count(48)
+                expect(p.locator('#count')).to_have_value('48')
+                expect(p.locator('#import')).to_be_visible()
+                expect(p.locator('#blank')).to_be_visible()
+                expect(p.locator('#print')).to_be_visible()
+                expect(p.locator('#status')).to_contain_text('blank swatch spaces')
+                primary=p.get_by_role('link',name='Get Complete Marker Studio',exact=True)
+                expect(primary).to_be_visible()
+                expect(primary).to_have_attribute('href','https://payhip.com/b/XJUkn')
+                expect(primary).to_have_attribute('referrerpolicy','no-referrer')
+                expect(primary).to_have_attribute('rel','noopener noreferrer')
+                expect(p.locator('.offer-price')).to_have_text('$2.49')
+                secondary=p.get_by_role('link',name='Marker Swatch Library · $1.14',exact=True)
+                expect(secondary).to_be_visible()
+                expect(secondary).to_have_attribute('href','https://payhip.com/b/I4Rwx')
+                expect(p.locator('#offer-catalog-link')).to_have_attribute('href','catalog.html')
+                expect(p.locator('#offer-free-link')).to_have_attribute('href','free-alcohol-marker-starter-kit.html')
+                if width<=375:
+                    self.assertGreaterEqual(primary.bounding_box()['height'],52)
+                    self.assertGreaterEqual(secondary.bounding_box()['height'],48)
+                    self.assertAlmostEqual(primary.bounding_box()['width'],p.locator('.offer-purchase').bounding_box()['width'],delta=1)
+                p.evaluate('window.print=()=>{window.printCalled=true}')
+                p.locator('#print').click()
+                self.assertTrue(p.evaluate('window.printCalled'))
+                p.emulate_media(media='print')
+                expect(p.locator('.offer')).not_to_be_visible()
+                expect(p.locator('#print')).not_to_be_visible()
+                expect(p.locator('#grid .cell')).to_have_count(48)
+                p.emulate_media(media='screen')
+        self.assertTrue(all(url.startswith(BASE+'/') for url in requests),requests)
+
     def test_shop_has_no_unapproved_external_links(self):
         p=self.page
         for href in p.locator('#shop a[href]').evaluate_all('(els)=>els.map(a=>a.getAttribute("href"))'):
