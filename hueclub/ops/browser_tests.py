@@ -201,7 +201,7 @@ class StudioTests(unittest.TestCase):
                 expect(p.locator('#import')).to_be_visible()
                 expect(p.locator('#blank')).to_be_visible()
                 expect(p.locator('#print')).to_be_visible()
-                expect(p.locator('#status')).to_contain_text('no data leaves your browser')
+                expect(p.locator('#status')).to_contain_text('blank swatch spaces')
                 primary=p.get_by_role('link',name='Get Complete Marker Studio',exact=True)
                 expect(primary).to_be_visible()
                 expect(primary).to_have_attribute('href','https://payhip.com/b/XJUkn')
