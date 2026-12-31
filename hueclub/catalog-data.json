@@ -1,5 +1,33 @@
 [
   {
+    "sku": "S06",
+    "title": "Marker Nib Field Test | Printable Alcohol Marker Practice Workbook",
+    "price": 1.49,
+    "category": "practice",
+    "url": "https://payhip.com/b/lEMO2"
+  },
+  {
+    "sku": "S07",
+    "title": "Page Rescue Lab",
+    "price": 1.79,
+    "category": "practice",
+    "url": "https://payhip.com/b/rWj5Q"
+  },
+  {
+    "sku": "S05",
+    "title": "Linework Compatibility Lab | Alcohol Marker Smudge Test Workbook",
+    "price": 1.49,
+    "category": "practice",
+    "url": "https://payhip.com/b/qpfyv"
+  },
+  {
+    "sku": "S04",
+    "title": "Repeat & Rhythm: Printable Pattern Design Workbook",
+    "price": 2.49,
+    "category": "practice",
+    "url": "https://payhip.com/b/T60sw"
+  },
+  {
     "sku": "E01",
     "title": "Five Markers, One Finished Page",
     "price": 4.99,
@@ -667,7 +695,7 @@
   {
     "sku": "D24",
     "title": "Home Print Calibration",
-    "price": 0.0,
+    "price": 0,
     "category": "digital-tools",
     "url": "https://payhip.com/b/nuo6s"
   },
