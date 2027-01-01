@@ -223,3 +223,10 @@ field('addSample').onclick=()=>{
     field('inventory').value=String(index);field('inventory').onchange();out.textContent='Saved '+code+' to your inventory.';
   }catch{out.textContent='Could not save the sample in this browser.';}
 };
+
+field('preset').onclick=()=>{
+  field('line').value='Ohuhu Honolulu';
+  field('setA').value='Y111, Y26, Y216, YR313, R014, R210, R413, RV08, RV311, V010, V18, V416, BV310, B08, B111, BG114, BG311, G36, G310, G312, G410, CG18, BGY24, 120';
+  field('setB').value='Y07, Y111, Y26, Y213, Y216, YR07, YR112, YR39, YR313, YR515, E415, R014, R28, R210, R215, R412, R413, R514, RV08, RV212, RV311, RV314, V010, V13, V18, V416, BV38, BV310, B08, B111, B115, BG114, BG311, G114, G36, G310, G312, G315, G49, G410, YG012, YG211, YG510, CG18, BGY24, YGY11, WG10, 120';
+  field('compare').click();
+};
