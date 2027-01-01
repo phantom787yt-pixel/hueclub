@@ -354,4 +354,31 @@ class StudioTests(unittest.TestCase):
         expect(p.locator('#catalog-empty')).to_be_visible()
         self.assertEqual(visible(),[])
 
+
+    def test_paper_proof_project(self):
+        p=self.page
+        p.get_by_role('link',name='Plan colors on your own page').click()
+        p.set_viewport_size({'width':375,'height':667})
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'),375)
+        p.locator('#page').press('Enter')
+        expect(p.locator('#undo')).to_be_enabled()
+        p.locator('#undo').click()
+        expect(p.locator('#undo')).to_be_disabled()
+        fixture={'name':'test.png','mimeType':'image/png','buffer':png_fixture()}
+        p.locator('#art').set_input_files(fixture)
+        expect(p.locator('#page')).to_have_attribute('width','16')
+        p.locator('#photo').set_input_files(fixture)
+        expect(p.locator('#proof')).to_be_visible()
+        p.locator('#notes').fill('Two coats on Bristol')
+        with p.expect_download() as download:
+            p.locator('#save').click()
+        backup=Path(download.value.path()).read_bytes()
+        p.reload()
+        p.locator('#restore').set_input_files({'name':'proof.json','mimeType':'application/json','buffer':backup})
+        expect(p.locator('#notes')).to_have_value('Two coats on Bristol')
+        expect(p.locator('#proof')).to_be_visible()
+        p.emulate_media(media='print')
+        expect(p.locator('#save')).not_to_be_visible()
+        expect(p.locator('#page')).to_be_visible()
+
 if __name__=='__main__': unittest.main(verbosity=2)
