@@ -19,6 +19,15 @@
       <div class="actions">
         <button type="button" id="generate">Reroll unlocked</button><button type="button" class="quiet" id="save">Save palette</button><button type="button" class="quiet" id="export">Export CSV</button><a class="text-link paint-jump" href="#scene-panel">Paint scene</a>
       </div>
+      <details class="palette-recipes"><summary>Build a harmony or share a palette</summary>
+<label>Starting color <input id="recipe-start" type="color" value="#AE756B"></label>
+<label>Second gradient color <input id="recipe-end" type="color" value="#648C82"></label>
+<label>Color arrangement <select id="recipe-mode"><option value="gradient">Six-step gradient</option><option value="analogous">Neighboring hues</option><option value="complementary">Complementary accents</option><option value="triad">Three-hue harmony</option></select></label>
+<label><input type="checkbox" id="owned-only"> Match to my marker inventory</label>
+<button type="button" id="create-recipe">Build palette</button><button type="button" id="export-card">Download palette card</button>
+<button type="button" id="share-palette">Create shareable link</button>
+<label id="share-output" hidden>Palette link <input type="text" readonly id="palette-url"></label>
+<label>Restore a HueClub palette card <input type="file" accept="image/png" id="import-card"></label></details>
       <p id="status" class="status" role="status"></p>
       <details class="photo"><summary>Start from a photo</summary>
         <p class="subtle">Extract colors from an image. It stays on this device.</p>

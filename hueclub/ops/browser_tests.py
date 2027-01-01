@@ -405,4 +405,22 @@ class StudioTests(unittest.TestCase):
         p.locator('#compare').click()
         expect(p.locator('#comparison')).to_contain_text('Buying both adds 2 distinct codes')
 
+
+    def test_palette_card_and_link(self):
+        p=self.page
+        p.get_by_text('Build a harmony or share a palette').click()
+        p.locator('#create-recipe').click()
+        original=p.locator('#palette .hex-button').all_text_contents()
+        p.locator('#share-palette').click()
+        link=p.locator('#palette-url').input_value()
+        with p.expect_download() as download:
+            p.locator('#export-card').click()
+        data=Path(download.value.path()).read_bytes()
+        p.locator('[data-theme="winter"]').click()
+        p.locator('#import-card').set_input_files({'name':'colors.png','mimeType':'image/png','buffer':data})
+        expect(p.locator('#status')).to_have_text('Palette card restored.')
+        self.assertEqual(p.locator('#palette .hex-button').all_text_contents(),original)
+        p.goto(link)
+        self.assertEqual(p.locator('#palette .hex-button').all_text_contents(),original)
+
 if __name__=='__main__': unittest.main(verbosity=2)

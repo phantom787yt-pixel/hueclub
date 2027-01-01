@@ -9,4 +9,4 @@
     }));
     return newColor;
   })
-}const api={lab,distance,nearest,extract,generate,reroll};if(typeof module==='object')module.exports=api;else root.HueColors=api})(globalThis);
+}const api={hex,lab,distance,nearest,extract,generate,reroll};if(typeof module==='object')module.exports=api;else root.HueColors=api})(globalThis);
