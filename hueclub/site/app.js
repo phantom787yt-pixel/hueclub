@@ -304,3 +304,64 @@ $('photo').addEventListener('change', async () => {
 renderPalette();
 renderMarkers();
 renderSaved();
+
+function designRecipe(start,end,mode) {
+  const channels=color=>color.slice(1).match(/../g).map(value=>parseInt(value,16));
+  const a=channels(start), b=channels(end);
+  if(mode==='gradient')return Array.from({length:6},(_,i)=>C.hex(...a.map((v,k)=>v+(b[k]-v)*i/5)));
+  const [r,g,blue]=a.map(value=>value/255), max=Math.max(r,g,blue), min=Math.min(r,g,blue), d=max-min;
+  const h=!d?0:max===r?(g-blue)/d:max===g?2+(blue-r)/d:4+(r-g)/d;
+  const offsets={analogous:[-36,-18,0,12,24,36],complementary:[0,0,0,180,180,180],triad:[0,0,120,120,240,240]};
+  const l0=(max+min)/2, s=d?d/(1-Math.abs(2*l0-1)):0;
+  return offsets[mode].map((offset,i)=>{
+    const hue=((h*60+offset)%360+360)%360, light=Math.min(.88,Math.max(.12,l0+[.18,.05,-.10,.14,0,-.15][i]));
+    const amplitude=s*Math.min(light,1-light);
+    const channel=n=>{const k=(n+hue/30)%12;return 255*(light-amplitude*Math.max(-1,Math.min(k-3,9-k,1)));};
+    return C.hex(channel(0),channel(8),channel(4));
+  });
+}
+$('create-recipe').onclick=()=>{
+  let colors=designRecipe($('recipe-start').value,$('recipe-end').value,$('recipe-mode').value);
+  if($('owned-only').checked){
+    if(!markers.length){announce('status','Add at least one marker to your inventory.');return;}
+    colors=colors.map(color=>C.nearest(color,markers).color);
+  }
+  cancelPendingPhoto();setTheme('',colors,'Palette ready.');
+};
+$('share-palette').onclick=()=>{
+  const url=new URL('index.html',location.href);url.hash='palette='+palette.map(c=>c.slice(1)).join('-');
+  $('share-output').hidden=false;$('palette-url').value=url.href;$('palette-url').select();
+};
+function importSharedPalette() {
+  const match=/^#palette=([a-f0-9]{6}(?:-[a-f0-9]{6}){0,5})$/i.exec(location.hash);
+  if(match){cancelPendingPhoto();setTheme('',match[1].split('-').map(c=>'#'+c.toUpperCase()),'Shared palette loaded.');}
+}
+window.addEventListener('hashchange',importSharedPalette);importSharedPalette();
+$('export-card').onclick=()=>{
+  const card=document.createElement('canvas');card.width=720;card.height=320;
+  const ctx=card.getContext('2d');ctx.fillStyle='#F8F5EB';ctx.fillRect(0,0,720,320);
+  ctx.fillStyle='#274538';ctx.font='36px Georgia';ctx.fillText('HueClub  /  Palette study',24,56);
+  const width=672/palette.length;
+  palette.forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect(24+i*width,88,width,150);ctx.fillStyle='#20352E';ctx.font='16px monospace';ctx.fillText(color,28+i*width,268);});
+  // Three signature pixels identify an original card and its swatch count.
+  ctx.fillStyle='#484355';ctx.fillRect(0,319,1,1);ctx.fillStyle='#50414C';ctx.fillRect(1,319,1,1);
+  ctx.fillStyle=C.hex(palette.length,0,0);ctx.fillRect(2,319,1,1);
+  card.toBlob(blob=>{if(!blob)return;const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='hueclub-palette.png';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);});
+};
+$('import-card').onchange=async event=>{
+  const file=event.target.files[0];if(!file)return;
+  event.target.value='';cancelPendingPhoto();const version=photoRequest;
+  const url=URL.createObjectURL(file);
+  try{
+    if(file.size>4000000)throw Error();
+    const img=new Image();img.src=url;await img.decode();if(version!==photoRequest)return;
+    if(img.width!==720||img.height!==320)throw Error();
+    const canvas=document.createElement('canvas');canvas.width=720;canvas.height=320;
+    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+    const pixel=(x,y)=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3);
+    const n=pixel(2,319)[0];
+    if(C.hex(...pixel(0,319))!=='#484355'||C.hex(...pixel(1,319))!=='#50414C'||n<1||n>6)throw Error();
+    const colors=Array.from({length:n},(_,i)=>C.hex(...pixel(Math.floor(24+(i+.5)*672/n),160)));
+    setTheme('',colors,'Palette card restored.');
+  }catch{if(version===photoRequest)announce('status','Choose an original HueClub palette PNG.');}finally{URL.revokeObjectURL(url);}
+};

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color a page with your markers | HueClub Paper Proof</title>
+<meta name="description" content="Try marker colors on your own line art, keep a paper test beside the plan and print a project sheet.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f3eb;color:#242e2c;font:16px/1.5 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:24px}a{color:#176458}h1,h2,figcaption{font-family:Georgia,serif}h1{font-size:clamp(2.5rem,7vw,4.7rem);margin:22px 0 0;line-height:1.05}h2{font-size:1.4rem;margin:0 0 12px}p{max-width:65ch}.tools,.pair{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}section,figure{background:#fffdfa;border:1px solid #d4dacf;border-radius:12px;padding:18px;margin:0 0 16px;min-width:0}label{display:block;margin:8px 0}input,textarea,select,button{font:inherit;max-width:100%}input[type=text],textarea,select{display:block;width:100%;padding:8px;border:1px solid #76827a;border-radius:5px}button{background:#24584c;color:white;border:0;border-radius:6px;padding:9px 13px;margin:4px 4px 4px 0;cursor:pointer}button:disabled{opacity:.45}canvas,#proof{display:block;max-width:100%;height:auto;margin:auto}canvas{cursor:crosshair}figcaption{font-size:1.3rem;margin-bottom:10px}#status{min-height:1.5em;font-weight:600}.chip{display:inline-block;margin-right:12px}.chip i{display:inline-block;width:1em;height:1em;border:1px solid #888;border-radius:50%;margin-right:.35em;vertical-align:middle}#proof[hidden]{display:none}#notes{min-height:70px}@media print{.screen,header p,#status,button{display:none!important}body,main{background:white;padding:0}figure,section{break-inside:avoid}canvas,#proof{max-height:15cm}h1{font-size:22pt}*{print-color-adjust:exact}}
+</style></head><body><main><header><a class="screen" href="index.html">← HueClub studio</a><h1>Paper Proof</h1><p>Try a marker on the practice tile or open your own line drawing. Fill an enclosed area, then compare the plan with a photo of your paper test.</p></header>
+<div class="tools screen"><section><h2>Artwork</h2><label>Open line art <input id="art" type="file" accept="image/png,image/jpeg,image/webp"></label><label>Open a saved project <input id="restore" type="file" accept=".json,application/json"></label><label>Add a finished paper photo <input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label></section>
+<section><h2>Marker</h2><label>Your studio inventory <select id="inventory"><option>Custom color</option></select></label><label>Ink preview <input type="color" id="ink" value="#ad6556"></label><label>Marker code or name <input type="text" maxlength="80" id="code" placeholder="e.g. Warm rose"></label><button type="button" id="undo" disabled>Undo fill</button><span id="position"></span></section></div>
+<section class="screen"><details><summary>Match a color, build a shading trio or compare two marker sets</summary>
+<label>Target color in HEX, RGB or CMYK <input id="target" type="text" placeholder="#AD6556, rgb(173,101,86) or cmyk(0,42,50,32)"></label>
+<button id="match">Find markers in my inventory</button><p id="matches" role="status"></p>
+<button id="preset">Load Honolulu 24 and 48 codes</button><p>Uses the current Honolulu / Honolulu B codes from the <a href="https://ohuhu.com/pages/color-codes-index">Ohuhu color code index</a>. The lists exclude the colorless blender.</p><label>Marker brand or line as entered in your inventory <input id="line" type="text"></label>
+<label>First set’s codes <textarea id="setA" placeholder="Separate codes with commas or new lines"></textarea></label>
+<label>Second set’s codes <textarea id="setB"></textarea></label>
+<button id="compare">Compare new colors</button><p id="comparison" role="status"></p></details></section>
+<section class="screen"><details><summary>Calibrate markers from a paper swatch photo</summary><p>Photograph your labeled swatches in even light. Open the photo, enter a brand and code, then tap the center of that swatch. The sample averages nearby pixels. Each paper can have its own inventory entry.</p>
+<label>Swatch photo <input id="swatchFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Marker brand or line <input id="swatchBrand" type="text" maxlength="36"></label>
+<label>Maker’s code <input id="swatchCode" type="text" maxlength="36"></label>
+<label>Paper name <input id="swatchPaper" type="text" maxlength="32"></label>
+<canvas id="sheet" hidden aria-label="Swatch photo"></canvas>
+<label>Sample X (%) <input id="sampleX" type="number" min="0" max="100" value="50"></label>
+<label>Sample Y (%) <input id="sampleY" type="number" min="0" max="100" value="50"></label>
+<button id="sampleButton">Read sample</button><output id="sampleResult"></output>
+<button id="addSample" disabled>Save to studio inventory</button><p id="swatchStatus" role="status"></p></details></section>
+<p id="status" role="status" class="screen">Tap a light area to fill it. Keyboard users can move with the arrow keys and press Enter to fill.</p>
+<div class="pair"><figure><figcaption>Color plan</figcaption><canvas id="page" tabindex="0" aria-label="Color plan. Use arrow keys to move in steps, Shift plus arrows for a single pixel, and Enter to fill."></canvas></figure><figure id="proofBox" hidden><figcaption>Paper result</figcaption><img id="proof" alt="Your finished paper test"></figure></div>
+<section><h2>Project sheet</h2><div id="legend"></div><label>Paper and observations<textarea id="notes" maxlength="4000" placeholder="Paper, ink layers, dry time and changes for the next attempt"></textarea></label><div class="screen"><button id="save">Download editable project</button><button id="png">Download color plan</button><button id="print">Print project sheet</button></div></section>
+<p class="screen">Images stay in this browser tab. Download your project to keep your work. Screen colors are estimates.</p></main><script src="colors.js"></script><script src="paper-proof.js"></script></body></html>

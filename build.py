@@ -8,9 +8,9 @@ import xml.etree.ElementTree as ET
 from hueclub.catalog_build import catalog_data, configure_catalog
 ROOT=Path(__file__).resolve().parent
 SRC=ROOT/'hueclub'/'site'
-PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html','free-alcohol-marker-starter-kit.html','catalog.html')
+PAGES=('index.html','guides.html','alcohol-marker-color-matching.html','alcohol-marker-color-palettes.html','printable-alcohol-marker-swatch-chart.html','swatch.html','privacy.html','coloring-project-journal.html','free-alcohol-marker-starter-kit.html','catalog.html','paper-proof.html')
 SHARE_IMAGE='hueclub-share-v1.jpg'
-ASSETS=('app.js','colors.js','studio.css','catalog.js')
+ASSETS=('app.js','colors.js','studio.css','catalog.js','paper-proof.js')
 PUBLIC_FILES=PAGES+ASSETS+(SHARE_IMAGE,)
 class Page(HTMLParser):
     def __init__(self): super().__init__(); self.h1=0;self.title=0;self.desc=0;self.links=[]
