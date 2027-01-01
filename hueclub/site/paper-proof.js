@@ -175,3 +175,51 @@ field('compare').onclick=()=>{
   const extra=sets.map(set=>[...set].filter(code=>!owned.has(code)));
   out.textContent='First set adds '+extra[0].length+' ('+(extra[0].join(', ')||'none')+'). Second set adds '+extra[1].length+' ('+(extra[1].join(', ')||'none')+'). Buying both adds '+new Set(extra.flat()).size+' distinct codes.';
 };
+const sheet=field('sheet');
+const samplePen=sheet.getContext('2d',{willReadFrequently:true});
+let sample=null;
+function showSample(xPercent,yPercent) {
+  if(sheet.hidden)return;
+  if(![xPercent,yPercent].every(n=>Number.isFinite(n)&&n>=0&&n<=100)){field('swatchStatus').textContent='Choose a position from 0 to 100 percent.';return;}
+  const x=Math.round(xPercent*(sheet.width-1)/100),y=Math.round(yPercent*(sheet.height-1)/100);
+  const originX=Math.max(0,x-2),originY=Math.max(0,y-2);
+  const {data}=samplePen.getImageData(originX,originY,Math.min(sheet.width-originX,5),Math.min(sheet.height-originY,5));
+  const sums=[0,0,0];
+  for(let i=0;i<data.length;i+=4)for(let channel=0;channel<3;channel++)sums[channel]+=data[i+channel];
+  sample=HueColors.hex(...sums.map(sum=>sum/(data.length/4)));
+  field('sampleResult').textContent=sample;
+  field('sampleResult').style.borderLeft='1.5em solid '+sample;
+  field('addSample').disabled=false;
+}
+upload('swatchFile',async(file,active)=>{
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type))throw Error();
+  const url=URL.createObjectURL(file);
+  try{
+    const image=await decode(url);if(!active())return;
+    sheet.width=image.width;sheet.height=image.height;sheet.hidden=false;samplePen.drawImage(image,0,0);
+    sample=null;field('sampleResult').textContent='';field('sampleResult').style.borderLeft='';field('addSample').disabled=true;
+    field('swatchStatus').textContent='Choose a swatch.';
+  }finally{URL.revokeObjectURL(url);}
+});
+sheet.onclick=event=>{
+  const rect=sheet.getBoundingClientRect();
+  const x=100*(event.clientX-rect.left)/rect.width,y=100*(event.clientY-rect.top)/rect.height;
+  field('sampleX').value=x.toFixed(1);field('sampleY').value=y.toFixed(1);showSample(x,y);
+};
+field('sampleButton').onclick=()=>showSample(field('sampleX').valueAsNumber,field('sampleY').valueAsNumber);
+field('addSample').onclick=()=>{
+  const brand=field('swatchBrand').value.trim(),code=field('swatchCode').value.trim(),paper=field('swatchPaper').value.trim();
+  const out=field('swatchStatus');
+  if(!sample||!brand||!code){out.textContent='Select a color and enter a brand and code.';return;}
+  const entry={brand:paper?brand+' · '+paper:brand,code,color:sample};
+  try{
+    const stored=JSON.parse(localStorage.getItem('hueclub.markers')||'[]');
+    if(!Array.isArray(stored))throw Error();
+    if(stored.some(m=>m&&m.brand===entry.brand&&m.code===code)){out.textContent='This code and paper are already in your inventory.';return;}
+    if(stored.length>=1000){out.textContent='Your inventory already contains 1,000 entries.';return;}
+    stored.push(entry);localStorage.setItem('hueclub.markers',JSON.stringify(stored));
+    const index=markers.push(entry)-1;
+    field('inventory').add(new Option(entry.brand+' '+code,String(index)));
+    field('inventory').value=String(index);field('inventory').onchange();out.textContent='Saved '+code+' to your inventory.';
+  }catch{out.textContent='Could not save the sample in this browser.';}
+};

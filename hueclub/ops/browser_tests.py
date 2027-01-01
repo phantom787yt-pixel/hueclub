@@ -381,4 +381,28 @@ class StudioTests(unittest.TestCase):
         expect(p.locator('#save')).not_to_be_visible()
         expect(p.locator('#page')).to_be_visible()
 
+
+    def test_sample_inventory_and_set_comparison(self):
+        p=self.page
+        p.goto(BASE+'/paper-proof.html')
+        p.get_by_text('Calibrate markers from a paper swatch photo').click()
+        p.locator('#swatchFile').set_input_files({'name':'sample.png','mimeType':'image/png','buffer':png_fixture()})
+        expect(p.locator('#sheet')).to_be_visible()
+        p.locator('#sampleX').fill('10')
+        p.locator('#sampleButton').click()
+        expect(p.locator('#sampleResult')).to_have_text('#FF0000')
+        p.locator('#swatchBrand').fill('Test')
+        p.locator('#swatchCode').fill('R1')
+        p.locator('#addSample').click()
+        expect(p.locator('#ink')).to_have_value('#ff0000')
+        p.get_by_text('Match a color, build a shading trio or compare two marker sets').click()
+        p.locator('#target').fill('cmyk(0,100,100,0)')
+        p.locator('#match').click()
+        expect(p.locator('#matches')).to_contain_text('Test R1')
+        p.locator('#line').fill('Test')
+        p.locator('#setA').fill('R1, R2')
+        p.locator('#setB').fill('R2, R3')
+        p.locator('#compare').click()
+        expect(p.locator('#comparison')).to_contain_text('Buying both adds 2 distinct codes')
+
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -14,6 +14,16 @@
 <label>First set’s codes <textarea id="setA" placeholder="Separate codes with commas or new lines"></textarea></label>
 <label>Second set’s codes <textarea id="setB"></textarea></label>
 <button id="compare">Compare new colors</button><p id="comparison" role="status"></p></details></section>
+<section class="screen"><details><summary>Calibrate markers from a paper swatch photo</summary><p>Photograph your labeled swatches in even light. Open the photo, enter a brand and code, then tap the center of that swatch. The sample averages nearby pixels. Each paper can have its own inventory entry.</p>
+<label>Swatch photo <input id="swatchFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Marker brand or line <input id="swatchBrand" type="text" maxlength="36"></label>
+<label>Maker’s code <input id="swatchCode" type="text" maxlength="36"></label>
+<label>Paper name <input id="swatchPaper" type="text" maxlength="32"></label>
+<canvas id="sheet" hidden aria-label="Swatch photo"></canvas>
+<label>Sample X (%) <input id="sampleX" type="number" min="0" max="100" value="50"></label>
+<label>Sample Y (%) <input id="sampleY" type="number" min="0" max="100" value="50"></label>
+<button id="sampleButton">Read sample</button><output id="sampleResult"></output>
+<button id="addSample" disabled>Save to studio inventory</button><p id="swatchStatus" role="status"></p></details></section>
 <p id="status" role="status" class="screen">Tap a light area to fill it. Keyboard users can move with the arrow keys and press Enter to fill.</p>
 <div class="pair"><figure><figcaption>Color plan</figcaption><canvas id="page" tabindex="0" aria-label="Color plan. Use arrow keys to move in steps, Shift plus arrows for a single pixel, and Enter to fill."></canvas></figure><figure id="proofBox" hidden><figcaption>Paper result</figcaption><img id="proof" alt="Your finished paper test"></figure></div>
 <section><h2>Project sheet</h2><div id="legend"></div><label>Paper and observations<textarea id="notes" maxlength="4000" placeholder="Paper, ink layers, dry time and changes for the next attempt"></textarea></label><div class="screen"><button id="save">Download editable project</button><button id="png">Download color plan</button><button id="print">Print project sheet</button></div></section>
